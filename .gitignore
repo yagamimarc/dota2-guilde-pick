@@ -1,0 +1,10 @@
+.opencode/
+.trae/
+claudian/
+prepare/
+unpacked_docx/
+*.py
+*.json
+*.txt
+*.docx
+*.rar
