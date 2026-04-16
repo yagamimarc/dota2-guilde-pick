@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOTA2 英雄克制 & 选英雄辅助</title>
+    <!-- <link rel="preconnect" href="https://fonts.googleapis.com"> -->
+    <!-- <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> -->
+    <!-- <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet"> -->
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a25;
+            --bg-card-hover: #222230;
+            --accent-gold: #ffb700;
+            --accent-cyan: #00d4ff;
+            --accent-red: #ff3d5a;
+            --accent-purple: #a855f7;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --text-muted: #606070;
+            --border-default: #2a2a35;
+            --border-active: #00d4ff;
+            --glow-cyan: 0 0 20px rgba(0, 212, 255, 0.3);
+            --glow-gold: 0 0 20px rgba(255, 183, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Noto Sans SC', sans-serif;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(ellipse at top, rgba(0, 212, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(168, 85, 247, 0.03) 0%, transparent 50%);
+        }
+
+        .header {
+            background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-default);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+        }
+
+        .header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-gold) 0%, #ff8c00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            letter-spacing: 2px;
+        }
+
+        .header p span {
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .phase-indicator {
+            background: var(--bg-secondary);
+            padding: 24px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-default);
+            margin-bottom: 30px;
+        }
+
+        .phase-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            color: var(--accent-gold);
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+        }
+
+        .phase-steps {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        .phase-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            opacity: 0.4;
+            transition: all 0.3s ease;
+        }
+
+        .phase-step.active {
+            opacity: 1;
+        }
+
+        .phase-step.completed {
+            opacity: 0.7;
+        }
+
+        .step-number {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid var(--border-default);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .phase-step.active .step-number {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .phase-step.completed .step-number {
+            border-color: var(--accent-gold);
+            background: rgba(255, 183, 0, 0.1);
+            color: var(--accent-gold);
+        }
+
+        .step-label {
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+
+        .phase-step.active .step-label {
+            color: var(--accent-cyan);
+        }
+
+        .phase-step.completed .step-label {
+            color: var(--accent-gold);
+        }
+
+        .enemy-selection {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            color: var(--accent-gold);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: var(--accent-gold);
+            border-radius: 2px;
+        }
+
+        .enemy-team {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .enemy-hero-slot {
+            width: 100px;
+            height: 120px;
+            background: var(--bg-card);
+            border: 2px dashed var(--border-default);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .enemy-hero-slot:hover {
+            border-color: var(--accent-cyan);
+        }
+
+        .enemy-hero-slot.filled {
+            border-style: solid;
+            border-color: var(--accent-red);
+            background: linear-gradient(135deg, rgba(255, 61, 90, 0.1) 0%, var(--bg-card) 100%);
+        }
+
+        .enemy-hero-slot.filled:hover {
+            border-color: var(--accent-gold);
+        }
+
+        .enemy-hero-slot .slot-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .enemy-hero-slot .slot-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 8px;
+            border: 2px solid var(--border-default);
+        }
+
+        .enemy-hero-slot .slot-name {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 90px;
+        }
+
+        .enemy-hero-slot.filled .slot-icon {
+            border-color: var(--accent-red);
+            background: rgba(255, 61, 90, 0.2);
+        }
+
+        .enemy-hero-slot.filled .slot-name {
+            color: var(--accent-red);
+        }
+
+        .enemy-hero-slot .remove-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 24px;
+            height: 24px;
+            background: var(--accent-red);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            display: none;
+        }
+
+        .enemy-hero-slot.filled .remove-btn {
+            display: block;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: 4px;
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .category-tab {
+            padding: 10px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: 4px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .category-tab:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        .category-tab.active {
+            background: linear-gradient(135deg, rgba(255, 183, 0, 0.15) 0%, rgba(255, 183, 0, 0.05) 100%);
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        .position-filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .position-filter {
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: 4px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .position-filter:hover {
+            border-color: var(--accent-cyan);
+            color: var(--text-secondary);
+        }
+
+        .position-filter.active {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .hero-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent-gold);
+            transform: translateY(-2px);
+        }
+
+        .hero-card.active {
+            border-color: var(--accent-cyan);
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15) 0%, var(--bg-card) 100%);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .hero-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-card) 100%);
+            border-radius: 50%;
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--accent-gold);
+            border: 2px solid var(--border-default);
+            transition: all 0.3s ease;
+        }
+
+        .hero-card:hover .hero-avatar {
+            border-color: var(--accent-gold);
+        }
+
+        .hero-card.active .hero-avatar {
+            border-color: var(--accent-cyan);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .hero-name {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .hero-card:hover .hero-name {
+            color: var(--text-primary);
+        }
+
+        .hero-card.active .hero-name {
+            color: var(--accent-cyan);
+        }
+
+        .my-team-section {
+            display: none;
+            margin-bottom: 40px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .my-position-selector {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid var(--border-default);
+            margin-bottom: 20px;
+        }
+
+        .my-position-selector h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            color: var(--accent-cyan);
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+        }
+
+        .position-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .position-button {
+            padding: 12px 24px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-default);
+            border-radius: 4px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .position-button:hover {
+            border-color: var(--accent-cyan);
+            color: var(--text-primary);
+        }
+
+        .position-button.active {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15) 0%, rgba(0, 212, 255, 0.05) 100%);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .my-team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+        }
+
+        .my-hero-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-default);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0.6;
+        }
+
+        .my-hero-card:hover {
+            opacity: 1;
+            border-color: var(--accent-gold);
+            transform: translateY(-4px);
+        }
+
+        .my-hero-card.recommended {
+            opacity: 1;
+            border-color: var(--accent-gold);
+            background: linear-gradient(135deg, rgba(255, 183, 0, 0.15) 0%, var(--bg-secondary) 100%);
+            box-shadow: var(--glow-gold);
+        }
+
+        .my-hero-card.recommended::before {
+            content: '★ 推荐';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent-gold);
+            color: var(--bg-primary);
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .my-hero-card .hero-avatar {
+            width: 56px;
+            height: 56px;
+        }
+
+        .my-hero-card .hero-name {
+            font-size: 13px;
+        }
+
+        .my-hero-card .hero-winrate {
+            font-size: 12px;
+            color: var(--accent-gold);
+            margin-top: 4px;
+            font-weight: 700;
+        }
+
+        .recommend-reason {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .counter-results {
+            display: none;
+            margin-bottom: 40px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .counter-column {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border-default);
+        }
+
+        .counter-column h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-cyan);
+            margin-bottom: 20px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .counter-column h3::before {
+            content: '◆';
+            font-size: 10px;
+        }
+
+        .counter-list {
+            list-style: none;
+        }
+
+        .counter-item {
+            padding: 16px;
+            margin-bottom: 10px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border: 1px solid transparent;
+        }
+
+        .counter-item:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent-gold);
+            transform: translateX(8px);
+        }
+
+        .counter-item-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-secondary) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent-gold);
+            border: 2px solid var(--border-default);
+            flex-shrink: 0;
+        }
+
+        .counter-item-info {
+            flex: 1;
+        }
+
+        .counter-item-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .counter-item-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .hero-detail {
+            margin-top: 30px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 30px;
+            border: 1px solid var(--border-default);
+            display: none;
+        }
+
+        .hero-detail h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-gold);
+            margin-bottom: 24px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .hero-detail-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-card) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--accent-gold);
+            border: 3px solid var(--accent-gold);
+            box-shadow: var(--glow-gold);
+        }
+
+        .detail-row {
+            margin-bottom: 20px;
+        }
+
+        .detail-label {
+            color: var(--accent-cyan);
+            font-weight: 700;
+            margin-right: 12px;
+            font-size: 14px;
+        }
+
+        .detail-value {
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+
+        .items-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+.item-tag {
+            background: var(--bg-secondary);
+            padding: 10px 16px;
+            border-radius: 6px;
+            color: var(--accent-gold);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border-default);
+            transition: all 0.3s ease;
+        }
+        
+        .item-tag:hover {
+            border-color: var(--accent-gold);
+        }
+        
+        .skill-tag {
+            background: var(--bg-card);
+            padding: 8px 14px;
+            border-radius: 4px;
+            color: var(--accent-cyan);
+            font-size: 14px;
+            font-weight: 700;
+            border: 1px solid var(--accent-cyan);
+        }
+
+        .item-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-secondary) 100%);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            border: 1px solid var(--border-default);
+        }
+
+        .items-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        .items-timeline-phase {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-card) 100%);
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--accent-purple);
+            box-shadow: 0 4px 20px rgba(168, 85, 247, 0.15);
+        }
+
+        .items-timeline-phase h4 {
+            color: var(--accent-purple);
+            font-size: 15px;
+            margin-bottom: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .items-timeline-phase h4::before {
+            content: '→';
+            color: var(--accent-purple);
+        }
+
+        .items-timeline-phase ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .items-timeline-phase li {
+            background: var(--bg-secondary);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            color: var(--text-primary);
+            border: 1px solid var(--border-default);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .items-timeline-phase li:hover {
+            border-color: var(--accent-purple);
+            transform: translateY(-2px);
+        }
+
+        .items-timeline-phase .winrate {
+            color: var(--accent-gold);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .items-timeline-phase .timing {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .popular-heroes {
+            margin-top: 40px;
+            padding: 30px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-default);
+        }
+
+        .popular-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .popular-tab {
+            padding: 10px 20px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-default);
+            border-radius: 4px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .popular-tab:hover {
+            border-color: var(--accent-purple);
+            color: var(--text-secondary);
+        }
+
+        .popular-tab.active {
+            border-color: var(--accent-purple);
+            color: var(--accent-purple);
+            background: rgba(168, 85, 247, 0.1);
+        }
+
+        .popular-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .popular-hero-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-default);
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .popular-hero-card:hover {
+            border-color: var(--accent-purple);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(168, 85, 247, 0.15);
+        }
+
+        .popular-hero-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .popular-hero-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+
+        .popular-hero-nick {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-left: 8px;
+        }
+
+        .popular-hero-tier {
+            background: linear-gradient(135deg, var(--accent-purple) 0%, #7c3aed 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .popular-hero-stats {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .popular-hero-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .popular-hero-counters h4 {
+            color: var(--accent-cyan);
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .popular-hero-counters ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .popular-hero-counters li {
+            background: var(--bg-card);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-default);
+        }
+
+        .btn-action {
+            padding: 12px 32px;
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, #00a8cc 100%);
+            border: none;
+            border-radius: 4px;
+            color: var(--bg-primary);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px auto;
+            display: block;
+        }
+
+        .btn-action:hover {
+            box-shadow: var(--glow-cyan);
+            transform: translateY(-2px);
+        }
+
+        .btn-action:disabled {
+            background: var(--border-default);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-reset {
+            padding: 8px 20px;
+            background: transparent;
+            border: 1px solid var(--accent-red);
+            border-radius: 4px;
+            color: var(--accent-red);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: 16px;
+        }
+
+        .btn-reset:hover {
+            background: var(--accent-red);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 24px;
+                letter-spacing: 2px;
+            }
+
+            .hero-grid {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            }
+
+            .hero-avatar {
+                width: 40px;
+                height: 40px;
+            }
+
+            .hero-name {
+                font-size: 10px;
+            }
+
+            .enemy-team {
+                gap: 8px;
+            }
+
+            .enemy-hero-slot {
+                width: 70px;
+                height: 90px;
+            }
+
+            .phase-steps {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Dota2 Hero Counter</h1>
+        <p>7.41b 版本 | 选敌方 → 选位置 → 推荐克制</p>
+    </div>
+    
+    <div class="container">
+        <div class="phase-indicator">
+            <div class="phase-title" id="phaseTitle">阶段 1：选择敌方英雄</div>
+            <div class="phase-steps">
+                <div class="phase-step active" id="step1">
+                    <div class="step-number">1</div>
+                    <div class="step-label">选择敌方5英雄</div>
+                </div>
+                <div class="phase-step" id="step2">
+                    <div class="step-number">2</div>
+                    <div class="step-label">选择你的位置</div>
+                </div>
+                <div class="phase-step" id="step3">
+                    <div class="step-number">3</div>
+                    <div class="step-label">查看推荐克制</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="enemy-selection" id="enemySelection">
+            <h2 class="section-title">敌方英雄选择 <span style="color: var(--accent-red);">（已选 <span id="enemyCount">0</span>/5）</span></h2>
+            
+            <div class="enemy-team" id="enemyTeam">
+                <div class="enemy-hero-slot" data-index="0" onclick="openEnemyPicker(0)">
+                    <div class="slot-number">1号位</div>
+                    <div class="slot-icon">+</div>
+                    <div class="slot-name">点击选择</div>
+                    <button class="remove-btn" onclick="event.stopPropagation(); removeEnemyHero(0)">×</button>
+                </div>
+                <div class="enemy-hero-slot" data-index="1" onclick="openEnemyPicker(1)">
+                    <div class="slot-number">2号位</div>
+                    <div class="slot-icon">+</div>
+                    <div class="slot-name">点击选择</div>
+                    <button class="remove-btn" onclick="event.stopPropagation(); removeEnemyHero(1)">×</button>
+                </div>
+                <div class="enemy-hero-slot" data-index="2" onclick="openEnemyPicker(2)">
+                    <div class="slot-number">3号位</div>
+                    <div class="slot-icon">+</div>
+                    <div class="slot-name">点击选择</div>
+                    <button class="remove-btn" onclick="event.stopPropagation(); removeEnemyHero(2)">×</button>
+                </div>
+                <div class="enemy-hero-slot" data-index="3" onclick="openEnemyPicker(3)">
+                    <div class="slot-number">4号位</div>
+                    <div class="slot-icon">+</div>
+                    <div class="slot-name">点击选择</div>
+                    <button class="remove-btn" onclick="event.stopPropagation(); removeEnemyHero(3)">×</button>
+                </div>
+                <div class="enemy-hero-slot" data-index="4" onclick="openEnemyPicker(4)">
+                    <div class="slot-number">5号位</div>
+                    <div class="slot-icon">+</div>
+                    <div class="slot-name">点击选择</div>
+                    <button class="remove-btn" onclick="event.stopPropagation(); removeEnemyHero(4)">×</button>
+                </div>
+            </div>
+
+            <button class="btn-action" id="btnGoToMyTeam" onclick="goToMyTeamPhase()" disabled>
+                下一步：选择我的位置 →
+            </button>
+            
+            <div id="enemyPickerSection" style="display:none; margin-top: 20px;">
+                <div class="search-box">
+                    <input type="text" id="heroSearch" placeholder="搜索英雄（中文、英文或拼音）">
+                </div>
+
+                <div class="category-tabs">
+                    <div class="category-tab active" data-category="strength">力量</div>
+                    <div class="category-tab" data-category="agility">敏捷</div>
+                    <div class="category-tab" data-category="intelligence">智力</div>
+                    <div class="category-tab" data-category="universal">全才</div>
+                </div>
+
+                <div class="hero-grid" id="heroGrid"></div>
+            </div>
+        </div>
+
+        <div class="my-team-section" id="myTeamSection">
+            <h2 class="section-title">选择你的位置</h2>
+            
+            <div class="my-position-selector">
+                <h3>我 玩 的 位 置</h3>
+                <div class="position-buttons">
+                    <button class="position-button" data-position="1" onclick="selectMyPosition(1)">1号位 核心</button>
+                    <button class="position-button" data-position="2" onclick="selectMyPosition(2)">2号位 中单</button>
+                    <button class="position-button" data-position="3" onclick="selectMyPosition(3)">3号位 劣单</button>
+                    <button class="position-button active" data-position="4" onclick="selectMyPosition(4)">4号位 游走</button>
+                    <button class="position-button" data-position="5" onclick="selectMyPosition(5)">5号位 辅助</button>
+                </div>
+            </div>
+
+            <div class="enemy-summary" id="enemySummary" style="background: var(--bg-card); padding: 16px; border-radius: 8px; margin-bottom: 20px; border: 1px solid var(--border-default);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <h3 style="color: var(--accent-red); font-size: 14px; margin: 0;">敌方阵容</h3>
+                    <button class="btn-reset" onclick="editEnemyTeam()">修改敌方 ×</button>
+                </div>
+                <div class="enemy-team" id="enemyTeamSummary" style="justify-content: flex-start; gap: 8px;">
+                </div>
+            </div>
+            
+            <h3 style="color: var(--accent-cyan); margin-bottom: 16px; font-size: 14px;">推荐克制英雄（针对敌方组合）</h3>
+            <div class="my-team-grid" id="myTeamGrid"></div>
+        </div>
+
+        <div class="hero-detail" id="heroDetail">
+            <h2>
+                <div class="hero-detail-avatar" id="detailAvatar"></div>
+                <span id="detailHeroName"></span>
+            </h2>
+            <div class="detail-row">
+                <span class="detail-label">定位：</span>
+                <span class="detail-value" id="detailPosition"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">出门装：</span>
+                <div class="items-grid" id="detailItems"></div>
+            </div>
+            <div class="detail-row" id="itemTimelineSection" style="display:none;">
+                <span class="detail-label">出装顺序：</span>
+                <div class="items-timeline" id="itemTimeline"></div>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">玩法：</span>
+                <span class="detail-value" id="detailDesc"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var enemyHeroes = [null, null, null, null, null];
+        var currentPickerIndex = -1;
+        var selectedMyPosition = 4;
+        var heroData = null;
+        var heroPositions = {};
+
+        // Embedded hero data - MUST be defined first
+        const embeddedHeroData = {
+    "heroNames": {
+    "炼金术士": { "en": "Alchemist", "abbr": "GA", "nick": "炼金" },
+    "斧王": { "en": "Axe", "abbr": "Axe", "nick": "斧头" },
+    "钢背兽": { "en": "Bristleback", "abbr": "BB", "nick": "钢背" },
+    "半人马战行者": { "en": "Centaur Warrunner", "abbr": "Cent", "nick": "人马" },
+    "混沌骑士": { "en": "Chaos Knight", "abbr": "CK", "nick": "混沌" },
+    "发条技师": { "en": "Clockwerk", "abbr": "CG", "nick": "发条" },
+    "破晓辰星": { "en": "Dawnbreaker", "abbr": "DB", "nick": "锤妹" },
+    "末日使者": { "en": "Doom", "abbr": "Doom", "nick": "末日" },
+    "龙骑士": { "en": "Dragon Knight", "abbr": "DK", "nick": "龙骑" },
+    "大地之灵": { "en": "Earth Spirit", "abbr": "ESp", "nick": "土猫" },
+    "撼地者": { "en": "Earthshaker", "abbr": "ES", "nick": "小牛" },
+    "上古巨神": { "en": "Elder Titan", "abbr": "ET", "nick": "大牛" },
+    "哈斯卡": { "en": "Huskar", "abbr": "Huskar", "nick": "神灵" },
+    "昆卡": { "en": "Kunkka", "abbr": "COCO", "nick": "船长" },
+    "拉戈": { "en": "Largo", "abbr": "Largo", "nick": "拉戈" },
+    "军团指挥官": { "en": "Legion Commander", "abbr": "LC", "nick": "军团" },
+    "噬魂鬼": { "en": "Lifestealer", "abbr": "LS", "nick": "小狗" },
+    "狼人": { "en": "Lycan", "abbr": "Lycan", "nick": "狼人" },
+    "马尔斯": { "en": "Mars", "abbr": "Mars", "nick": "马尔斯" },
+    "暗夜魔王": { "en": "Night Stalker", "abbr": "NS", "nick": "夜魔" },
+    "食人魔魔法师": { "en": "Ogre Magi", "abbr": "OM", "nick": "蓝胖" },
+    "全能骑士": { "en": "Omniknight", "abbr": "OK", "nick": "全能" },
+    "凤凰": { "en": "Phoenix", "abbr": "Phoenix", "nick": "凤凰" },
+    "兽": { "en": "Primal Beast", "abbr": "PB", "nick": "兽" },
+    "帕吉": { "en": "Pudge", "abbr": "Pudge", "nick": "屠夫" },
+    "斯拉达": { "en": "Slardar", "abbr": "Slardar", "nick": "大鱼人" },
+    "裂魂人": { "en": "Spirit Breaker", "abbr": "SB", "nick": "白牛" },
+    "斯温": { "en": "Sven", "abbr": "Sven", "nick": "流浪" },
+    "潮汐猎人": { "en": "Tidehunter", "abbr": "TH", "nick": "潮汐" },
+    "伐木机": { "en": "Timbersaw", "abbr": "Timber", "nick": "伐木机" },
+    "小小": { "en": "Tiny", "abbr": "Tiny", "nick": "小小" },
+    "树精卫士": { "en": "Treant Protector", "abbr": "Treant", "nick": "大树" },
+    "巨牙海民": { "en": "Tusk", "abbr": "Tusk", "nick": "海民" },
+    "孽主": { "en": "Underlord", "abbr": "UL", "nick": "大屁股" },
+    "不朽尸王": { "en": "Undying", "abbr": "Undy", "nick": "尸王" },
+    "冥魂大帝": { "en": "Wraith King", "abbr": "WK", "nick": "骷髅王" },
+    "敌法师": { "en": "Anti-Mage", "abbr": "AM", "nick": "敌法" },
+    "血魔": { "en": "Bloodseeker", "abbr": "BS", "nick": "血魔" },
+    "赏金猎人": { "en": "Bounty Hunter", "abbr": "BH", "nick": "赏金" },
+    "育母蜘蛛": { "en": "Broodmother", "abbr": "Brood", "nick": "蜘蛛" },
+    "克林克兹": { "en": "Clinkz", "abbr": "Clinkz", "nick": "骨弓" },
+    "卓尔游侠": { "en": "Drow Ranger", "abbr": "Drow", "nick": "小黑" },
+    "灰烬之灵": { "en": "Ember Spirit", "abbr": "ES", "nick": "火猫" },
+    "虚空假面": { "en": "Faceless Void", "abbr": "FV", "nick": "虚空" },
+    "矮人直升机": { "en": "Gyrocopter", "abbr": "Gyro", "nick": "飞机" },
+    "森海飞霞": { "en": "Hoodwink", "abbr": "Hood", "nick": "松鼠" },
+    "主宰": { "en": "Juggernaut", "abbr": "Jugg", "nick": "剑圣" },
+    "凯兹": { "en": "Kez", "abbr": "Kez", "nick": "凯兹" },
+    "德鲁伊": { "en": "Lone Druid", "abbr": "LD", "nick": "小熊" },
+    "露娜": { "en": "Luna", "abbr": "Luna", "nick": "月骑" },
+    "美杜莎": { "en": "Medusa", "abbr": "Med", "nick": "大娜迦" },
+    "米波": { "en": "Meepo", "abbr": "Meepo", "nick": "地卜师" },
+    "米拉娜": { "en": "Mirana", "abbr": "POM", "nick": "白虎" },
+    "齐天大圣": { "en": "Monkey King", "abbr": "MK", "nick": "大圣" },
+    "变体精灵": { "en": "Morphling", "abbr": "Morph", "nick": "水人" },
+    "娜迦海妖": { "en": "Naga Siren", "abbr": "Naga", "nick": "小娜迦" },
+    "幻影刺客": { "en": "Phantom Assassin", "abbr": "PA", "nick": "幻刺" },
+    "幻影长矛手": { "en": "Phantom Lancer", "abbr": "PL", "nick": "猴子" },
+    "剃刀": { "en": "Razor", "abbr": "Razor", "nick": "剃刀" },
+    "力丸": { "en": "Riki", "abbr": "Riki", "nick": "隐刺" },
+    "影魔": { "en": "Shadow Fiend", "abbr": "SF", "nick": "影魔" },
+    "斯拉克": { "en": "Slark", "abbr": "Slark", "nick": "小鱼人" },
+    "矮人狙击手": { "en": "Sniper", "abbr": "Sniper", "nick": "火枪" },
+    "幽鬼": { "en": "Spectre", "abbr": "Spec", "nick": "幽鬼" },
+    "圣堂刺客": { "en": "Templar Assassin", "abbr": "TA", "nick": "圣堂" },
+    "恐怖利刃": { "en": "Terrorblade", "abbr": "TB", "nick": "魂守" },
+    "巨魔战将": { "en": "Troll Warlord", "abbr": "Troll", "nick": "巨魔" },
+    "熊战士": { "en": "Ursa", "abbr": "Ursa", "nick": "拍拍熊" },
+    "复仇之魂": { "en": "Vengeful Spirit", "abbr": "VS", "nick": "复仇" },
+    "冥界亚龙": { "en": "Viper", "abbr": "Viper", "nick": "毒龙" },
+    "编织者": { "en": "Weaver", "abbr": "Weaver", "nick": "蚂蚁" },
+    "远古冰魄": { "en": "Ancient Apparition", "abbr": "AA", "nick": "冰魂" },
+    "陈": { "en": "Chen", "abbr": "Chen", "nick": "陈" },
+    "水晶室女": { "en": "Crystal Maiden", "abbr": "CM", "nick": "冰女" },
+    "黑暗贤者": { "en": "Dark Seer", "abbr": "DS", "nick": "兔子" },
+    "邪影芳灵": { "en": "Dark Willow", "abbr": "DW", "nick": "花仙子" },
+    "干扰者": { "en": "Disruptor", "abbr": "Disruptor", "nick": "萨尔" },
+    "魅惑魔女": { "en": "Enchantress", "abbr": "Ench", "nick": "小鹿" },
+    "天涯墨客": { "en": "Grimstroke", "abbr": "Grim", "nick": "墨客" },
+    "祈求者": { "en": "Invoker", "abbr": "Invoker", "nick": "卡尔" },
+    "杰奇洛": { "en": "Jakiro", "abbr": "Jakiro", "nick": "杰奇洛" },
+    "光之守卫": { "en": "Keeper of the Light", "abbr": "KOTL", "nick": "光法" },
+    "拉席克": { "en": "Leshrac", "abbr": "Lesh", "nick": "老鹿" },
+    "巫妖": { "en": "Lich", "abbr": "Lich", "nick": "巫妖" },
+    "莉娜": { "en": "Lina", "abbr": "Lina", "nick": "火女" },
+    "莱恩": { "en": "Lion", "abbr": "Lion", "nick": "恶魔巫师" },
+    "缪尔塔": { "en": "Muerta", "abbr": "Muerta", "nick": "奶奶" },
+    "瘟疫法师": { "en": "Necrophos", "abbr": "NEC", "nick": "死灵法" },
+    "神谕者": { "en": "Oracle", "abbr": "Oracle", "nick": "神谕" },
+    "殁境神蚀者": { "en": "Outworld Destroyer", "abbr": "OD", "nick": "黑鸟" },
+    "帕克": { "en": "Puck", "abbr": "Puck", "nick": "帕克" },
+    "帕格纳": { "en": "Pugna", "abbr": "Pugna", "nick": "骨法" },
+    "痛苦女王": { "en": "Queen of Pain", "abbr": "QOP", "nick": "女王" },
+    "环形大师": { "en": "Ringmaster", "abbr": "Ring", "nick": "环形" },
+    "拉比克": { "en": "Rubick", "abbr": "Rubick", "nick": "拉比克" },
+    "暗影恶魔": { "en": "Shadow Demon", "abbr": "SD", "nick": "毒狗" },
+    "暗影萨满": { "en": "Shadow Shaman", "abbr": "SS", "nick": "小Y" },
+    "沉默术士": { "en": "Silencer", "abbr": "Silencer", "nick": "沉默" },
+    "天怒法师": { "en": "Skywrath Mage", "abbr": "Sky", "nick": "天怒" },
+    "风暴之灵": { "en": "Storm Spirit", "abbr": "Storm", "nick": "蓝猫" },
+    "修补匠": { "en": "Tinker", "abbr": "TK", "nick": "修补匠" },
+    "术士": { "en": "Warlock", "abbr": "WL", "nick": "术士" },
+    "寒冬飞龙": { "en": "Winter Wyvern", "abbr": "WW", "nick": "冰龙" },
+    "巫医": { "en": "Witch Doctor", "abbr": "WD", "nick": "51" },
+    "宙斯": { "en": "Zeus", "abbr": "Zeus", "nick": "宙斯" },
+    "亚巴顿": { "en": "Abaddon", "abbr": "Abaddon", "nick": "亚巴顿" },
+    "天穹守望者": { "en": "Arc Warden", "abbr": "AW", "nick": "电狗" },
+    "弧光守望者": { "en": "Arc Warden", "abbr": "AW", "nick": "弧光" },
+    "祸乱之源": { "en": "Bane", "abbr": "Bane", "nick": "祸乱" },
+    "蝙蝠骑士": { "en": "Batrider", "abbr": "Bat", "nick": "蝙蝠" },
+    "兽王": { "en": "Beastmaster", "abbr": "BM", "nick": "兽王" },
+    "酒仙": { "en": "Brewmaster", "abbr": "Brew", "nick": "熊猫" },
+    "牛头人酋长": { "en": "Earth Shaker", "abbr": "ES", "nick": "牛头" },
+    "戴泽": { "en": "Dazzle", "abbr": "Dazzle", "nick": "暗牧" },
+    "死亡先知": { "en": "Death Prophet", "abbr": "DP", "nick": "死亡先知" },
+    "谜团": { "en": "Enigma", "abbr": "Enigma", "nick": "谜团" },
+    "艾欧": { "en": "Io", "abbr": "IO", "nick": "小精灵" },
+    "马格纳斯": { "en": "Magnus", "abbr": "Mag", "nick": "猛犸" },
+    "马西": { "en": "Marci", "abbr": "Marci", "nick": "马西" },
+    "先知": { "en": "Nature's Prophet", "abbr": "NP", "nick": "先知" },
+    "司夜刺客": { "en": "Nyx Assassin", "abbr": "Nyx", "nick": "小强" },
+    "石鳞剑士": { "en": "Pangolier", "abbr": "Pango", "nick": "滚滚" },
+    "沙王": { "en": "Sand King", "abbr": "SK", "nick": "沙王" },
+    "电炎绝手": { "en": "Snapfire", "abbr": "Snap", "nick": "老奶奶" },
+    "灵熊": { "en": "Spirit Bear", "abbr": "Bear", "nick": "熊弟" },
+    "炸弹人": { "en": "Techies", "abbr": "Techies", "nick": "炸弹" },
+    "剧毒术士": { "en": "Venomancer", "abbr": "Veno", "nick": "剧毒" },
+    "维萨吉": { "en": "Visage", "abbr": "Visage", "nick": "死灵龙" },
+    "虚无之灵": { "en": "Void Spirit", "abbr": "VS", "nick": "紫猫" },
+    "风行者": { "en": "Windranger", "abbr": "WR", "nick": "风行" }
+  },
+  "type": {
+    "strength": ["炼金术士","斧王","钢背兽","半人马战行者","混沌骑士","发条技师","破晓辰星","末日使者","龙骑士","大地之灵","撼地者","上古巨神","哈斯卡","昆卡","拉戈","军团指挥官","噬魂鬼","狼人","马尔斯","暗夜魔王","食人魔魔法师","全能骑士","凤凰","兽","帕吉","斯拉达","裂魂人","斯温","潮汐猎人","伐木机","小小","树精卫士","巨牙海民","孽主","不朽尸王","冥魂大帝"],
+    "agility": ["敌法师","血魔","赏金猎人","育母蜘蛛","克林克兹","卓尔游侠","灰烬之灵","虚空假面","矮人直升机","森海飞霞","主宰","凯兹","德鲁伊","露娜","美杜莎","米波","米拉娜","齐天大圣","变体精灵","娜迦海妖","幻影刺客","幻影长矛手","剃刀","力丸","影魔","斯拉克","矮人狙击手","幽鬼","圣堂刺客","恐怖利刃","巨魔战将","熊战士","复仇之魂","冥界亚龙","编织者"],
+    "intelligence": ["远古冰魄","陈","水晶室女","黑暗贤者","邪影芳灵","干扰者","魅惑魔女","天涯墨客","祈求者","杰奇洛","光之守卫","拉席克","巫妖","莉娜","莱恩","缪尔塔","瘟疫法师","神谕者","殁境神蚀者","帕克","帕格纳","痛苦女王","环形大师","拉比克","暗影恶魔","暗影萨满","沉默术士","天怒法师","风暴之灵","修补匠","术士","寒冬飞龙","巫医","宙斯"],
+    "universal": ["亚巴顿","天穹守望者","弧光守望者","祸乱之源","蝙蝠骑士","兽王","酒仙","牛头人酋长","戴泽","死亡先知","谜团","艾欧","马格纳斯","马西","先知","司夜刺客","石鳞剑士","沙王","电炎绝手","灵熊","炸弹人","剧毒术士","维萨吉","虚无之灵","风行者"]
+  },
+  "heroPositions": {
+    "敌法师": 1, "幽鬼": 1, "恐怖利刃": 1, "美杜莎": 1, "巨魔战将": 1, "幻影长矛手": 1, "变体精灵": 1, "主宰": 1, "卓尔游侠": 1, "娜迦海妖": 1,
+    "噬魂鬼": 1, "龙骑士": 1, "混沌骑士": 1, "斯温": 1, "复仇之魂": 1, "炼金术士": 1, "狼人": 1, "育母蜘蛛": 1, "兽": 1, "矮人直升机": 1,
+    "剃刀": 1, "编织者": 1, "熊战士": 1, "虚空假面": 1, "露娜": 1, "米波": 1, "斯拉克": 1, "克林克兹": 1, "凯兹": 1, "齐天大圣": 1,
+    "痛苦女王": 2, "风暴之灵": 2, "灰烬之灵": 2, "祈求者": 2, "石鳞剑士": 2, "死亡先知": 2, "殁境神蚀者": 2, "拉比克": 2, "剃刀": 2, "帕格纳": 2,
+    "先知": 2, "矮人狙击手": 2, "圣堂刺客": 2, "变体精灵": 2, "莉娜": 2, "血魔": 2, "宙斯": 2, "修补匠": 2, "影魔": 2, "帕克": 2,
+    "夜魔": 3, "潮汐猎人": 3, "末日使者": 3, "马格纳斯": 3, "斯拉达": 3, "撼地者": 3, "斧王": 3, "酒仙": 3, "哈斯卡": 3, "小小": 3,
+    "发条技师": 3, "沙王": 3, "伐木机": 3, "蝙蝠骑士": 3, "钢背兽": 3, "半人马战行者": 3, "军团指挥官": 3, "马尔斯": 3, "狼人": 3, "昆卡": 3,
+    "光之守卫": 4, "邪影芳灵": 4, "天穹守望者": 4, "干扰者": 4, "司夜刺客": 4, "暗影萨满": 4, "陈": 4, "兽王": 4, "米拉娜": 4, "杰奇洛": 4,
+    "先知": 4, "莱恩": 4, "天怒法师": 4, "拉席克": 4, "石鳞剑士": 4, "电炎绝手": 4, "森海飞霞": 4, "马西": 4, "赏金猎人": 4, "拉戈": 4,
+    "全能骑士": 5, "水晶室女": 5, "巫医": 5, "巫妖": 5, "莱恩": 5, "杰奇洛": 5, "暗夜魔王": 5, "树精卫士": 5, "术士": 5,
+    "光之守卫": 5, "干扰者": 5, "神谕者": 5, "亚巴顿": 5, "谜团": 5, "戴泽": 5, "远古冰魄": 5, "寒冬飞龙": 5
+  },
+  "heroCounters": {
+    "炼金术士": {"counter_1":["冰晶圣显","瘟疫法师","祈求者"],"counter_23":["伐木机","殁境神蚀者","痛苦女王"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "斧王": {"counter_1":["幻影刺客","血魔","斯温"],"counter_23":["卓尔游侠","风行者","矮人狙击手"],"counter_45":["殁境神蚀者","死亡先知","暗影恶魔"]},
+    "钢背兽": {"counter_1":["冥界亚龙","殁境神蚀者","祈求者"],"counter_23":["伐木机","剃刀","痛苦女王"],"counter_45":["撼地者","谜团","裂魂人"]},
+    "半人马战行者": {"counter_1":["水晶室女","巫妖","暗影萨满"],"counter_23":["幻影刺客","斯温","莉娜"],"counter_45":["斯拉达","圣堂刺客","复仇之魂"]},
+    "混沌骑士": {"counter_1":["小小","撼地者","兽王"],"counter_23":["裂魂人","谜团","莱恩"],"counter_45":["幻影刺客","血魔","斯温"]},
+    "发条技师": {"counter_1":["哈斯卡","祈求者","风暴之灵"],"counter_23":["伐木机","剃刀","痛苦女王"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "破晓辰星": {"counter_1":["血魔","莉娜","莱恩"],"counter_23":["撼地者","谜团","裂魂人"],"counter_45":["风行者","卓尔游侠","剃刀"]},
+    "末日使者": {"counter_1":["伐木机","风行者","剃刀"],"counter_23":["敌法师","风暴之灵","斯拉克"],"counter_45":["殁境神蚀者","祈求者","瘟疫法师"]},
+    "龙骑士": {"counter_1":["幻影刺客","血魔","莉娜"],"counter_23":["撼地者","谜团","裂魂人"],"counter_45":["冥界亚龙","剃刀","伐木机"]},
+    "大地之灵": {"counter_1":["血魔","莉娜","莱恩"],"counter_23":["撼地者","谜团","裂魂人"],"counter_45":["风行者","卓尔游侠","剃刀"]},
+    "撼地者": {"counter_1":["沉默术士","死亡先知","邪影芳灵"],"counter_23":["敌法师","殁境神蚀者","祈求者"],"counter_45":["血魔","幻影刺客","斯拉克"]},
+    "上古巨神": {"counter_1":["兽王","先知","陈"],"counter_23":["撼地者","谜团","裂魂人"],"counter_45":["风行者","卓尔游侠","剃刀"]},
+    "哈斯卡": {"counter_1":["敌法师","抽取蓝"],"counter_23":["斧王","钢背兽","尸王"],"counter_45":["沉默术士","死亡先知","邪影芳灵"]},
+    "昆卡": {"counter_1":["噬魂鬼","斯拉克","血魔"],"counter_23":["裂魂人","撼地者","谜团"],"counter_45":["殁境神蚀者","祈求者","瘟疫法师"]},
+    "拉戈": {"counter_1":["小鱼人","大鱼人","斯拉克"],"counter_23":["斧王","钢背兽","伐木机"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "军团指挥官": {"counter_1":["冥魂大帝","灵熊","亚巴顿"],"counter_23":["斧王","钢背兽","尸王"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "噬魂鬼": {"counter_1":["水晶室女","巫妖","暗影萨满"],"counter_23":["裂魂人","撼地者","谜团"],"counter_45":["幻影刺客","斯温","血魔"]},
+    "狼人": {"counter_1":["光之守卫","巫医","脆弱后排"],"counter_23":["斧王","钢背兽","伐木机"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "马尔斯": {"counter_1":["噬魂鬼","斯拉克","血魔"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["撼地者","谜团","裂魂人"]},
+    "暗夜魔王": {"counter_1":["血魔","莉娜","莱恩"],"counter_23":["撼地者","谜团","裂魂人"],"counter_45":["风行者","卓尔游侠","剃刀"]},
+    "食人魔魔法师": {"counter_1":["敌法师","抽取蓝"],"counter_23":["斧王","钢背兽","尸王"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "全能骑士": {"counter_1":["露娜","莉娜","莱恩"],"counter_23":["撼地者","谜团","裂魂人"],"counter_45":["剃刀","痛苦女王","尸王"]},
+    "凤凰": {"counter_1":["哈斯卡","血魔","莉娜"],"counter_23":["撼地者","谜团","裂魂人"],"counter_45":["风行者","卓尔游侠","剃刀"]},
+    "兽": {"counter_1":["先知","发芽控制"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["风行者","卓尔游侠","剃刀"]},
+    "屠夫": {"counter_1":["齐天大圣","被动吸血"],"counter_23":["斧王","钢背兽","伐木机"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "斯拉达": {"counter_1":["司夜刺客","隐身"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "裂魂人": {"counter_1":["卓尔游侠","风行者","矮人狙击手"],"counter_23":["水晶室女","巫妖","暗影萨满"],"counter_45":["钢背兽","尸王","半人马战行者"]},
+    "斯温": {"counter_1":["娜迦海妖","幻象"],"counter_23":["裂魂人","撼地者","谜团"],"counter_45":["圣堂刺客","编织者","幻影长矛手"]},
+    "潮汐猎人": {"counter_1":["伐木机","削弱属性"],"counter_23":["敌法师","风暴之灵","斯拉克"],"counter_45":["斯拉达","圣堂刺客","复仇之魂"]},
+    "伐木机": {"counter_1":["沉默术士","死亡先知","邪影芳灵"],"counter_23":["幻影刺客","血魔","斯温"],"counter_45":["风行者","卓尔游侠","剃刀"]},
+    "小小": {"counter_1":["噬魂鬼","斯拉克","切入"],"counter_23":["裂魂人","撼地者","谜团"],"counter_45":["殁境神蚀者","祈求者","瘟疫法师"]},
+    "树精卫士": {"counter_1":["伐木机","毁树"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "巨牙海民": {"counter_1":["邪影芳灵","暗影之境"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "孽主": {"counter_1":["半人马战行者","露娜","冲阵"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "尸王": {"counter_1":["美杜莎","分裂箭"],"counter_23":["幻象系","恐怖利刃","米波"],"counter_45":["殁境神蚀者","死亡先知","全能骑士"]},
+    "冥魂大帝": {"counter_1":["军团指挥官","决斗"],"counter_23":["裂魂人","撼地者","谜团"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "敌法师": {"counter_1":["蓝猫","美杜莎","高蓝耗"],"counter_23":["斧王","钢背兽","尸王"],"counter_45":["沉默术士","死亡先知","邪影芳灵"]},
+    "血魔": {"counter_1":["土猫","火猫","夜魔","位移"],"counter_23":["水晶室女","巫妖","暗影萨满"],"counter_45":["钢背兽","尸王","半人马战行者"]},
+    "赏金猎人": {"counter_1":["米拉娜","视野动向"],"counter_23":["斧王","钢背兽","伐木机"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "育母蜘蛛": {"counter_1":["撼地者","回音击"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "克林克兹": {"counter_1":["幻影长矛手","多幻象"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "卓尔游侠": {"counter_1":["裂魂人","白牛","冲脸"],"counter_23":["撼地者","谜团","裂魂人"],"counter_45":["幻影长矛手","恐怖利刃","米波"]},
+    "灰烬之灵": {"counter_1":["斯拉克","小鱼人","锁死位移"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "虚空假面": {"counter_1":["娜迦海妖","睡大招"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "矮人直升机": {"counter_1":["冰晶圣显","废掉撒旦"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "森海飞霞": {"counter_1":["伐木机","破坏森林"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "主宰": {"counter_1":["力丸","烟雾弹"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "凯兹": {"counter_1":["暂无绝对天敌"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "德鲁伊": {"counter_1":["石鳞剑士","滚滚","切入控制"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "露娜": {"counter_1":["孽主","范围限制"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "美杜莎": {"counter_1":["敌法师","抽干生命值"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["剃刀","痛苦女王","伐木机"]},
+    "米波": {"counter_1":["寒冬飞龙","大招让克隆体"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "米拉娜": {"counter_1":["赏金猎人","追踪术"],"counter_23":["斧王","钢背兽","伐木机"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "齐天大圣": {"counter_1":["屠夫","对线"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "变体精灵": {"counter_1":["噬魂鬼","低血高甲"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "娜迦海妖": {"counter_1":["虚空假面","大招结界"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "幻影刺客": {"counter_1":["斧王","刃甲螺旋"],"counter_23":["裂魂人","撼地者","谜团"],"counter_45":["钢背兽","尸王","半人马战行者"]},
+    "幻影长矛手": {"counter_1":["克林克兹","纯单体输出"],"counter_23":["谜团","莱恩","全能骑士"],"counter_45":["莉娜","宙斯","死亡先知"]},
+    "剃刀": {"counter_1":["拍拍熊","近身爆发"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "力丸": {"counter_1":["卡尔","施法环境"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "影魔": {"counter_1":["高爆发切入"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "斯拉克": {"counter_1":["赏金猎人","追踪术"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "矮人狙击手": {"counter_1":["蓝猫","远程突脸"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "幽鬼": {"counter_1":["亚巴顿","保护机制"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "圣堂刺客": {"counter_1":["黑暗贤者","离子外壳"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "恐怖利刃": {"counter_1":["冥界亚龙","单体消耗"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "巨魔战将": {"counter_1":["亚巴顿","主动吃大招"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "熊战士": {"counter_1":["神谕者","脆弱后排"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "复仇之魂": {"counter_1":["幻影长矛手","幻象干扰"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "冥界亚龙": {"counter_1":["钢背兽","龙骑士"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "编织者": {"counter_1":["冰晶圣显","脆弱身板"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "冰晶圣显": {"counter_1":["炼金","哈斯卡","禁疗"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "陈": {"counter_1":["寒冬飞龙","大招让野怪"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "水晶室女": {"counter_1":["拉比克","窃取大招"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "黑暗贤者": {"counter_1":["酒仙","分身","圣堂刺客"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "邪影芳灵": {"counter_1":["斧王","强行吼出"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "干扰者": {"counter_1":["石鳞剑士","魔免"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "魅惑魔女": {"counter_1":["马西","无视减攻速"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "蝙蝠骑士": {"counter_1":["育母蜘蛛","成群单位"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "祈求者": {"counter_1":["力丸","沉默烟幕弹"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "杰奇洛": {"counter_1":["拉比克","窃取无前摇"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "光之守卫": {"counter_1":["狼人","强冲后排"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "拉席克": {"counter_1":["女王","高频魔法"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "巫妖": {"counter_1":["钢背兽","被动减免"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "莉娜": {"counter_1":["斧王","跳吼秒杀"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "莱恩": {"counter_1":["剃刀","静态连接"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "缪尔塔": {"counter_1":["齐天大圣","物理吸血"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "瘟疫法师": {"counter_1":["狼人","近身冲脸"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "神谕者": {"counter_1":["黑暗贤者","驱散"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "殁境神蚀者": {"counter_1":["司夜刺客","高智力"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "帕克": {"counter_1":["女王","位移"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "帕格纳": {"counter_1":["屠夫","钩子打断"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "痛苦女王": {"counter_1":["蝙蝠骑士","施法路径"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "环形大师": {"counter_1":["斯拉克","锁死限制"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "拉比克": {"counter_1":["冰女","杰奇洛","水人"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "暗影恶魔": {"counter_1":["亚巴顿","大招时间"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "暗影萨满": {"counter_1":["美杜莎","分裂箭清蛇"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "沉默术士": {"counter_1":["谜团","黑洞"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "天怒法师": {"counter_1":["寒冬飞龙","冰箱救人"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "风暴之灵": {"counter_1":["火枪","远程站位"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "修补匠": {"counter_1":["美杜莎","后期"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "术士": {"counter_1":["狼人","免疫减速"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "寒冬飞龙": {"counter_1":["陈","米波","死灵龙"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "巫医": {"counter_1":["沉默术士","全局静默"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "宙斯": {"counter_1":["火猫","高频魔免"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "亚巴顿": {"counter_1":["幽鬼","沉默"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "天穹守望者": {"counter_1":["育母蜘蛛","成群"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "祸乱之源": {"counter_1":["风行者","冲阵"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "蝙蝠骑士": {"counter_1":["女王","位移躲避"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "兽王": {"counter_1":["上古巨神","堆叠攻击"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "酒仙": {"counter_1":["黑暗贤者","分身"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "戴泽": {"counter_1":["斧王","无视薄葬"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "死亡先知": {"counter_1":["血魔","割裂"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "谜团": {"counter_1":["沉默术士","隔空断大"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "艾欧": {"counter_1":["巨魔","高爆发"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "马格纳斯": {"counter_1":["帕克","缠绕"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "马西": {"counter_1":["魅惑魔女","减攻速"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "先知": {"counter_1":["兽","冲撞"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "司夜刺客": {"counter_1":["斯拉达","视野"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "石鳞剑士": {"counter_1":["德鲁伊","干扰者"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "沙王": {"counter_1":["混沌骑士","低法抗"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "电炎绝手": {"counter_1":["司夜刺客","反弹"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "灵熊": {"counter_1":["全能骑士","薄葬"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "炸弹人": {"counter_1":["圣堂刺客","折光"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "剧毒术士": {"counter_1":["斯拉克","黑暗契约"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "维萨吉": {"counter_1":["寒冬飞龙","利用佣兽"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "虚无之灵": {"counter_1":["夜魔","全局沉默"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
+    "风行者": {"counter_1":["祸乱之源","睡大"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]}
+  },
+"heroInfo": {
+    "斧王":{"pos":"3号位 先手/坦克","items":["压制之刃","铁树枝干×3","树之祭祀","治疗药膏"],"skill":"E-W-Q-E-Q-E-R-E-Q-W-Q-W","desc":"反击螺旋清线，吼住秒杀，团战开团神器"},
+    "钢背兽":{"pos":"3号位 肉盾/线霸","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"Q-W-Q-W-Q-W-R-W-Q-E-Q-E","desc":"背刺减伤，鼻涕耗血，克制持续物理输出"},
+    "半人马战行者":{"pos":"3号位 先手/坦克","items":["压制之刃","铁树枝干×3","树之祭祀","治疗药膏"],"skill":"W-E-W-E-W-E-R-W-Q-W-Q","desc":"高爆发控制，身板硬，适合开团与反打"},
+    "混沌骑士":{"pos":"1号位 核心","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"Q-W-Q-W-Q-W-R-W-E-W-E","desc":"高爆发控制，幻象输出，一套秒杀无逃生英雄"},
+    "撼地者":{"pos":"3号位 团控/爆发","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-Q-W-Q-W-Q-R-W-E-W-E","desc":"沟壑控制，地震爆发，克制幻象系英雄"},
+    "噬魂鬼":{"pos":"1号位 核心","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"Q-W-Q-W-Q-W-R-E-Q-E-Q","desc":"狂暴魔免站撸，吸血强，冲脸秒杀法师与脆皮"},
+    "冥魂大帝":{"pos":"1号位 核心","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"Q-W-Q-W-Q-W-R-E-Q-E-Q","desc":"一条命变两条命，简单粗暴，适合新手"},
+    "末日使者":{"pos":"2/3号位 先手/克制","items":["压制之刃","树之祭祀","治疗药膏","净化药水"],"skill":"E-W-E-W-E-W-R-Q-E-Q-E","desc":"大招禁用技能，全能克制，对线压制力极强"},
+    "小小":{"pos":"2/3号位 爆发/控制","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"山崩控制，投掷爆发，克制幻象系英雄"},
+    "斯温":{"pos":"1/2号位 核心","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-Q-W-Q-W-Q-R-E-W-E-W-E","desc":"风暴之锤控制，神之力量爆发，后期无敌"},
+    "全能骑士":{"pos":"3号位 保人/坦克","items":["压制之刃","铁树枝干×2","树之祭祀","治疗���膏"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"魔免+治疗，保人能力极强，克制物理阵容"},
+    "不朽尸王":{"pos":"3号位 推进/坦克","items":["压制之刃","铁树枝干×2","治疗药膏","净化药水"],"skill":"Q-W-Q-W-Q-W-R-W-E-W-E","desc":"小僵尸推进，吸血团战，克制物理阵容"},
+    "潮汐猎人":{"pos":"3号位 团控/坦克","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-E-W-E-W-E-R-W-Q-W-Q","desc":"大招大范围团控，身板极肉，团战核心"},
+    "伐木机":{"pos":"2/3号位 线霸","items":["压制之刃","树之祭祀","治疗药膏","净化药水"],"skill":"Q-W-Q-W-Q-W-R-E-W-E-W","desc":"无脑耗血，逃生强，克制近战与阵地阵容"},
+    "巨牙海民":{"pos":"3号位 先手/爆发","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"雪球先手，大招爆发，开团能力强"},
+    "裂魂人":{"pos":"3号位 先手/控制","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"E-W-E-W-E-W-R-E-Q-E-Q","desc":"暗影冲刺先手，巨力重击控制，秒杀后排"},
+    "玛尔斯":{"pos":"3号位 坦克/先手","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"Q-W-Q-W-Q-W-R-E-Q-E-Q","desc":"护盾保命，大招困人，团战坦克核心"},
+    "破晓辰星":{"pos":"2号位 核心","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"Q-W-Q-W-Q-W-R-W-E-W-E","desc":"治疗+爆发，能抗能打，团战全能"},
+    "兽王":{"pos":"3号位 先手/推进","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-Q-W-Q-W-Q-R-E-W-E-W","desc":"飞斧消耗，大招先手，推进能力强"},
+    "龙骑士":{"pos":"1/2号位 核心","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"Q-W-Q-W-Q-W-R-W-E-W-E","desc":"能抗能打，变龙推塔，团战稳定控制"},
+    "敌法师":{"pos":"1号位 核心","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"Q-E-Q-E-Q-E-R-Q-W-Q-W","desc":"高机动法核克星，闪烁躲控，刷钱快，后期无解"},
+    "幻影刺客":{"pos":"1号位 核心","items":["压制之刃","铁树枝干×3","树之祭祀","治疗药膏"],"skill":"Q-E-Q-E-Q-E-R-Q-W-Q-W","desc":"高暴击瞬秒后排，切入简单，适合新手"},
+    "主宰":{"pos":"1/2号位 核心","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"Q-E-Q-E-Q-E-R-W-Q-W-W","desc":"剑舞暴击，治疗守卫续航，团战切入"},
+    "幽鬼":{"pos":"1号位 核心","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏","净化药水"],"skill":"Q-E-Q-E-Q-E-R-Q-W-Q-W","desc":"折射反弹伤害，全球支援，大后期几乎无敌"},
+    "变体精灵":{"pos":"1号位 核心","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-E-W-E-W-E-R-E-W-W-W","desc":"��形态灵活，物理魔法双修，后期强力"},
+    "圣堂刺客":{"pos":"1号位 核心","items":["铁树枝干×3","树之祭祀","治疗药膏","净化药水"],"skill":"Q-E-Q-E-Q-E-R-W-Q-W-W","desc":"隐匿爆发，折光保命，切入秒杀脆皮"},
+    "幻影长矛手":{"pos":"1号位 核心","items":["压制之刃","铁树枝干×3","树之祭祀","治疗药膏"],"skill":"Q-W-Q-W-Q-W-R-W-E-W-E","desc":"幻象拉扯，带线牵制，克制单体爆发英雄"},
+    "美杜莎":{"pos":"1号位 核心","items":["守护指环","铁树枝干×2","树之祭祀","治疗药膏","净化药水"],"skill":"Q-E-Q-E-Q-E-R-Q-W-Q-W","desc":"魔法盾保命，分裂箭清场，超级大后期"},
+    "斯拉克":{"pos":"1/2号位 核心","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"Q-W-Q-W-Q-W-R-E-Q-E-Q","desc":"黑暗契约解控，突袭切入，偷属性后期强"},
+    "血魔":{"pos":"2号位 核心","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"E-W-E-W-E-W-R-E-Q-E-Q","desc":"割裂爆发，血之狂暴吸血，克制脆皮法师"},
+    "卓尔游侠":{"pos":"1号位 核心","items":["守护指环","铁树枝干×2","树之祭祀","治疗药膏","净化药水"],"skill":"E-Q-E-Q-E-Q-R-E-W-E-W","desc":"远程物理核心，攻速快，压制力强"},
+    "风行者":{"pos":"1号位 核心","items":["铁树枝干×3","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-W-Q-W-Q","desc":"束缚击控制，风行保命，全能型核心"},
+    "矮人狙击手":{"pos":"1号位 核心","items":["守护指环","铁树枝干×2","树之祭祀","治疗药膏","净化药水"],"skill":"Q-E-Q-E-Q-E-R-W-Q-W-W","desc":"超远射程，安全输出，后期强力"},
+    "莱恩":{"pos":"4/5号位 控制/爆发","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","芒果"],"skill":"E-Q-E-Q-E-Q-R-Q-W-Q-W","desc":"点控+秒人，克制无位移核心，游走能力强"},
+    "莉娜":{"pos":"2号位 法核","items":["铁树枝干×3","树之祭祀","治疗药膏","净化药水"],"skill":"Q-E-Q-E-Q-E-R-Q-W-Q-W","desc":"高爆发法术，神灭斩秒杀，克制脆皮"},
+    "宙斯":{"pos":"2号位 法核","items":["铁树枝干×3","树之祭祀","治疗药膏","净化药水"],"skill":"Q-E-Q-E-Q-E-R-Q-W-Q-W","desc":"全屏高爆发，克制残血，游走支援强"},
+    "天怒法师":{"pos":"4号位 爆发","items":["净化药水×2","树之祭祀","治疗药膏","铁树枝干","芒果"],"skill":"Q-W-Q-W-Q-W-R-E-W-E-W","desc":"超远高爆发，克制法师与脆皮，先手压制"},
+    "巫妖":{"pos":"5号位 功能辅助","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"吸蓝克制法师，弹弹乐清线，保人能力强"},
+    "暗影萨满":{"pos":"4/5号位 控制/推进","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"强控+推塔，锁核心，团战阵地战无解"},
+    "谜团":{"pos":"3号位 团控/功能","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"E-W-E-W-E-W-R-W-Q-W-Q","desc":"转化打野，黑洞团控，团战核心英雄"},
+    "死亡先知":{"pos":"2号位 核心","items":["铁树枝干×3","树之祭祀","治疗药膏","净化药水"],"skill":"Q-E-Q-E-Q-E-R-W-Q-W-W","desc":"食尸鬼推进，沉默控制，团战输出高"},
+    "痛苦女王":{"pos":"2号位 法核","items":["铁树枝干×3","树之祭祀","治疗药膏","净化药水"],"skill":"Q-E-Q-E-Q-E-R-W-Q-W-W","desc":"闪烁逃生，毒镖消耗，大招爆发强力"},
+    "沉默术士":{"pos":"2号位 法核","items":["铁树枝干×3","树之祭祀","治疗药膏","净化药水"],"skill":"Q-E-Q-E-Q-E-R-W-Q-W-W","desc":"全屏沉默克制法师，后期伤害爆炸"},
+    "风暴之灵":{"pos":"2号位 法核","items":["铁树枝干×3","树之祭祀","治疗药膏","净化药水"],"skill":"Q-W-Q-W-Q-W-R-W-E-W-E","desc":"灵动迅捷，超负荷爆发，切入逃生强"},
+    "邪影芳灵":{"pos":"4/5号位 功能辅助","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"W-Q-W-Q-W-Q-R-E-W-E-W","desc":"致残效果，灵魂隔断控制，克制法师"},
+    "杰奇洛":{"pos":"4/5号位 控制","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-W-Q-W-Q","desc":"冰火两重天，双头龙控制稳定"},
+    "干扰者":{"pos":"4/5号位 功能辅助","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"Q-W-Q-W-Q-W-R-E-W-E-W","desc":"静态沉默，大范围减速，团战利器"},
+    "光之守卫":{"pos":"4/5号位 辅助","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"W-Q-W-Q-W-Q-R-E-W-E-W","desc":"查理王光击阵，加血奶爸，推线快"},
+    "拉席克":{"pos":"2/3号位 爆发","items":["铁树枝干×3","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"撕裂大地，高爆发AOE，团战输出"},
+    "帕格纳":{"pos":"2/3号位 核心","items":["铁树枝干×3","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"生命汲取，骨法抽血，推塔快"},
+    "修补匠":{"pos":"2号位 法核","items":["铁树枝干×3","树之祭祀","治疗药膏","净化药水"],"skill":"E-W-E-W-E-W-R-Q-E-Q-E","desc":"激光飞弹，后期无解，阵地战强"},
+    "术士":{"pos":"5号位 辅助","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"E-W-E-W-E-W-R-Q-W-Q-W","desc":"链接召怪，大招全图，团控强"},
+    "寒冬飞龙":{"pos":"4/5号位 辅助","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"冰箱救人，W技能减速，A杖质变"},
+    "巫医":{"pos":"5号位 辅助","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"E-W-E-W-E-W-R-Q-W-Q-W","desc":"弹弹乐控制，大招群体伤害，保人弱"},
+    "亚巴顿":{"pos":"3/5号位 辅助","items":["压制之刃","铁树枝干×2","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"套子救人，大招无敌，克制负面"},
+    "天穹守望者":{"pos":"1号位 核心","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"分身克隆，A仗超IMBA，后期强"},
+    "祸乱之源":{"pos":"4/5号位 控制","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"单体控制强，大招无视魔免"},
+    "蝙蝠骑士":{"pos":"2/3号位 先手","items":["压制之刃","树之祭祀","治疗药膏","净化药水"],"skill":"Q-W-Q-W-Q-W-R-E-Q-E-Q","desc":"黏性燃油，钩子先手，克制隐身"},
+    "兽王":{"pos":"3号位 先手/推进","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-Q-W-Q-W-Q-R-E-W-E-W","desc":"飞斧控制，大招鹰猪，召唤物强"},
+    "酒仙":{"pos":"3号位 团控","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-E-W-E-W-E-R-W-Q-W-Q","desc":"分身晕人，大招风熊猫，团战强控"},
+    "牛头人酋长":{"pos":"3/4号位 团控","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-Q-W-Q-W-Q-R-E-W-E-W","desc":"沟壑控制，星落团控，团战核心"},
+    "戴泽":{"pos":"5号位 辅助","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-W-Q-W-Q","desc":"暗影护盾，薄葬救人，推线快"},
+    "艾欧":{"pos":"4/5号位 辅助","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"套子加速，救人于千里，克制爆发"},
+    "马格纳斯":{"pos":"3号位 团控","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-E-W-E-W-E-R-W-Q-W-Q","desc":"冲击波+拱物体，大招超远距离先手"},
+    "马西":{"pos":"3/4号位 爆发","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"被动加速，unleash击飞，克制减攻速"},
+    "先知":{"pos":"2/4号位 推进","items":["铁树枝干×3","树之祭祀","治疗药膏","净化药水"],"skill":"W-Q-W-Q-W-Q-R-E-W-E-W","desc":"全球支援，树人推进，大招全图飞"},
+    "司夜刺客":{"pos":"4号位 爆发","items":["压制之刃","铁树枝干×2","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"隐刺爆发，自爆眩晕，克制隐身"},
+    "石鳞剑士":{"pos":"2/4号位 控制","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"鳞甲护盾，滚动控制，大招缴械"},
+"沙王":{"pos":"3号位 团控","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"E-W-E-W-E-W-R-W-Q-W-Q","desc":"穿刺控制，沙尘暴AOE，大招团控"},
+    "电炎绝手":{"pos":"4号位 辅助","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-W-Q-W-Q","desc":"饼干减速，龙喷火AOE，大招超远"},
+    "灵熊":{"pos":"1号位 核心","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"德鲁伊的熊，推塔快，后期肉"},
+    "炸弹人":{"pos":"3/4号位 推进","items":["压制之刃","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"地雷埋布，自爆伤害，克制推进"},
+    "剧毒术士":{"pos":"4号位 辅助","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-W-Q-W-Q","desc":"毒刺减速，大招全图，剧毒光环强"},
+    "维萨吉":{"pos":"3/4号位 核心","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-E-W-E-W-E-R-W-Q-W-Q","desc":"复活死灵龙，灵魂超度，控制与爆发"},
+    "虚无之灵":{"pos":"2号位 法核","items":["铁树枝干×3","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-W-Q-W-Q","desc":"虚无之袍，大招群体伤害，克制物理"},
+    "米拉娜":{"pos":"4/1号位 辅助/核心","items":["侦查守卫","岗哨守卫","铁树枝干×2","树之祭祀"],"skill":"W-Q-W-Q-W-Q-R-E-W-E-W","desc":"星体游侠跳跃，月神之箭远射，控制与输出"},
+    "天涯墨客":{"pos":"4号位 控制","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"墨水束缚，灵魂连接，大招流怪击"},
+    "环形大师":{"pos":"4号位 控制","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"超维度打击，全新英雄"}
+  }
+};
+
+        // Assign embedded data to global variable immediately
+        heroData = embeddedHeroData;
+        heroPositions = embeddedHeroData.heroPositions || {};
+
+        const allHeroNames = Object.keys(heroData.heroNames);
+        const heroNameToId = {};
+        const heroNameAlias = {
+            "黑鸟": "殁境神蚀者",
+            "卡尔": "祈求者",
+            "死灵法师": "瘟疫法师",
+            "火猫": "灰烬之灵",
+            "蓝猫": "风暴之灵",
+            "水人": "变体精灵",
+            "小狗": "噬魂鬼",
+            "骷髅王": "冥魂大帝",
+            "混沌": "混沌骑士",
+            "小牛": "撼地者",
+            "牛头": "牛头人酋长",
+            "猛犸": "马格纳斯",
+            "白牛": "裂魂人",
+            "夜魔": "暗夜魔王",
+            "屠夫": "帕吉",
+            "船长": "昆卡",
+            "尸王": "不朽尸王",
+            "大鱼人": "斯拉达",
+            "大树": "树精卫士",
+            "蓝胖": "食人魔魔法师",
+            "花仙子": "邪影芳灵",
+            "墨客": "天涯墨客",
+            "滚滚": "石鳞剑士",
+            "电狗": "天穹守望者",
+            "电魂": "剃刀",
+            "电棍": "剃刀",
+            "火女": "莉娜",
+            "pom": "米拉娜",
+            "白虎": "米拉娜",
+            "冰女": "水晶室女",
+            "小Y": "暗影萨满",
+            "光法": "光之守卫",
+            "萨尔": "干扰者",
+            "神谕": "神谕者",
+            "暗牧": "戴泽",
+            "毒狗": "暗影恶魔",
+            "小强": "司夜刺客",
+            "小松鼠": "森海飞霞",
+            "老奶奶": "电炎绝手",
+            "兽": "兽",
+            "紫猫": "虚无之灵",
+            "飞机": "矮人直升机",
+            "松鼠": "森海飞霞",
+            "奶奶": "缪尔塔",
+            "大圣": "齐天大圣",
+            "小娜迦": "娜迦海妖",
+            "猴子": "幻影长矛手",
+            "幻刺": "幻影刺客",
+            "拍拍": "熊战士",
+            "拍拍熊": "熊战士",
+            "月骑": "露娜",
+            "地卜师": "米波",
+            "魂守": "恐怖利刃",
+            "隐刺": "力丸",
+            "骨弓": "克林克兹",
+            "小精灵": "艾欧",
+            "小鹿": "魅惑魔女",
+            "熊弟": "灵熊",
+            "杰奇洛": "杰奇洛",
+            "火枪": "矮人狙击手",
+            "矮子": "矮人狙击手",
+            "卡尔": "祈求者",
+            "死灵法": "瘟疫法师",
+            "老鹿": "拉席克",
+            "骨法": "帕格纳",
+            "女王": "痛苦女王",
+            "冰魂": "远古冰魄",
+            "谜团": "谜团",
+            "猛犸": "马格纳斯",
+            "熊猫": "酒仙"
+        };
+
+        function normalizeHeroName(name) {
+            if (heroData.heroNames[name]) return name;
+            return heroNameAlias[name] || name;
+        }
+
+        for (const [id, name] of Object.entries(heroData.heroNames)) {
+            heroNameToId[name] = parseInt(id);
+        }
+
+        function searchHeroes(query) {
+            if (!query) return allHeroNames;
+            const q = query.toLowerCase();
+            return allHeroNames.filter(name => {
+                const data = heroData.heroNames[name];
+                const aliasNames = Object.entries(heroNameAlias).map(([k, v]) => v);
+                return name.includes(query) || 
+                       (data.en && data.en.toLowerCase().includes(q)) ||
+                       (data.abbr && data.abbr.toLowerCase().includes(q)) ||
+                       (data.nick && data.nick.toLowerCase().includes(q)) ||
+                       (Object.keys(heroNameAlias).some(k => k.toLowerCase().includes(q) && heroNameAlias[k] === name));
+            });
+        }
+
+        function selectEnemyHero(hero) {
+            const normalizedHero = normalizeHeroName(hero);
+            
+            if (currentPickerIndex < 0) return;
+            
+            enemyHeroes[currentPickerIndex] = normalizedHero;
+            updateEnemyTeamUI();
+            updateEnemyCount();
+            
+            if (enemyHeroes.filter(h => h).length >= 5) {
+                document.getElementById('btnGoToMyTeam').disabled = false;
+            }
+        }
+
+        function init() {
+            if (!heroData) return;
+            initCategoryTabs();
+            initSearch();
+            renderHeroGrid();
+        }
+
+        // Initialize the app
+        init();
+
+        function initCategoryTabs() {
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    renderHeroGrid();
+                });
+            });
+        }
+
+        function initSearch() {
+            document.getElementById('heroSearch').addEventListener('input', (e) => {
+                renderHeroGrid(e.target.value);
+            });
+        }
+
+        function getHeroesByAttribute(attr) {
+            return heroData.type[attr] || [];
+        }
+
+        function getActiveCategory() {
+            return document.querySelector('.category-tab.active')?.dataset.category || 'strength';
+        }
+
+        function renderHeroGrid(search = '') {
+            const heroGrid = document.getElementById('heroGrid');
+            heroGrid.innerHTML = '';
+            
+            let heroes = search ? searchHeroes(search) : getHeroesByAttribute(getActiveCategory());
+            
+            heroes.forEach(name => {
+                const card = document.createElement('div');
+                card.className = 'hero-card';
+                const heroInfo = heroData.heroNames[name] || {};
+                card.innerHTML = `<div class="hero-avatar">${name.charAt(0)}</div><div class="hero-name">${name}</div>`;
+                card.addEventListener('click', () => selectEnemyHero(name));
+                heroGrid.appendChild(card);
+            });
+        }
+
+        window.openEnemyPicker = function(index) {
+            console.log('openEnemyPicker called', index);
+            currentPickerIndex = index;
+            document.getElementById('enemyPickerSection').style.display = 'block';
+            document.getElementById('heroSearch').focus();
+        };
+
+        window.removeEnemyHero = function(index) {
+            console.log('removeEnemyHero called', index);
+            enemyHeroes[index] = null;
+            updateEnemyTeamUI();
+            updateEnemyCount();
+            document.getElementById('btnGoToMyTeam').disabled = true;
+        };
+
+        window.goToMyTeamPhase = function() {
+            console.log('goToMyTeamPhase called');
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step1').classList.add('completed');
+            document.getElementById('step2').classList.add('active');
+            document.getElementById('phaseTitle').textContent = '阶段 2：选择你的位置';
+            
+            document.getElementById('enemySelection').style.display = 'none';
+            document.getElementById('myTeamSection').style.display = 'block';
+            
+            updateEnemySummary();
+            loadMyTeamRecommendations();
+        };
+
+        function updateEnemySummary() {
+            const container = document.getElementById('enemyTeamSummary');
+            container.innerHTML = '';
+            enemyHeroes.forEach((hero, i) => {
+                const pos = ["1号位", "2号位", "3号位", "4号位", "5号位"][i];
+                const div = document.createElement('div');
+                div.style.cssText = 'background: var(--bg-secondary); padding: 8px 12px; border-radius: 4px; border: 1px solid var(--accent-red); display: flex; align-items: center; gap: 8px;';
+                div.innerHTML = `<span style="color: var(--text-muted); font-size: 12px;">${pos}</span><span style="color: var(--accent-red); font-weight: 500;">${hero || '未选'}</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        window.editEnemyTeam = function() {
+            document.getElementById('step1').classList.add('active');
+            document.getElementById('step1').classList.remove('completed');
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('phaseTitle').textContent = '阶段 1：选择敌方英雄';
+            
+            document.getElementById('myTeamSection').style.display = 'none';
+            document.getElementById('enemySelection').style.display = 'block';
+        };
+
+        window.selectMyPosition = function(pos) {
+            console.log('selectMyPosition called', pos);
+            selectedMyPosition = pos;
+            document.querySelectorAll('.position-button').forEach(b => b.classList.remove('active'));
+            document.querySelector(`.position-button[data-position="${pos}"]`).classList.add('active');
+            loadMyTeamRecommendations();
+        };
+
+        function updateEnemyTeamUI() {
+            const positionLabels = ["1号位", "2号位", "3号位", "4号位", "5号位"];
+            enemyHeroes.forEach((hero, i) => {
+                const slot = document.querySelector(`.enemy-hero-slot[data-index="${i}"]`);
+                if (hero) {
+                    slot.classList.add('filled');
+                    slot.querySelector('.slot-icon').textContent = hero.charAt(0);
+                    slot.querySelector('.slot-name').textContent = hero;
+                } else {
+                    slot.classList.remove('filled');
+                    slot.querySelector('.slot-icon').textContent = '+';
+                    slot.querySelector('.slot-name').textContent = '点击选择';
+                }
+            });
+        }
+
+        function updateEnemyCount() {
+            const count = enemyHeroes.filter(h => h).length;
+            document.getElementById('enemyCount').textContent = count;
+        }
+
+        const counterPriority = {
+            1: { primary: 1, secondary: [2, 3], tertiary: [4, 5] },
+            2: { primary: 2, secondary: [1, 3], tertiary: [4, 5] },
+            3: { primary: 3, secondary: [2, 1], tertiary: [4, 5] },
+            4: { primary: 1, secondary: [2, 3], tertiary: [4, 5] },
+            5: { primary: 45, secondary: [1, 2], tertiary: [3, 4] }
+        };
+
+        function getEnemyPositions(enemyHeroes) {
+            const positions = [];
+            enemyHeroes.forEach((hero, i) => {
+                if (hero) {
+                    positions[i] = heroPositions[hero] || (i + 1);
+                } else {
+                    positions[i] = i + 1;
+                }
+            });
+            return positions;
+        }
+
+        function getCounterTargetKeys(position) {
+            if (position === 5) return [45, 1, 2, 3, 4];
+            if (position === 4) return [1, 2, 3, 4, 5];
+            if (position === 3) return [3, 2, 1, 4, 5];
+            if (position === 2) return [2, 1, 3, 4, 5];
+            return [1, 2, 3, 4, 5];
+        }
+
+        function getEnemyPosByTarget(enemyPositions, target) {
+            if (target === 45) return [4, 5];
+            return [target];
+        }
+
+        function findHeroesWhoCounter(enemyHero, playerPos, heroCounters) {
+            const enemyCounters = heroCounters[enemyHero];
+            console.log(`  findHeroesWhoCounter(${enemyHero}):`, enemyCounters);
+            if (!enemyCounters) return [];
+            
+            let key = 'counter_1';
+            if (playerPos === 3) key = 'counter_23';
+            if (playerPos >= 4) key = 'counter_45';
+            
+            const rawCounters = enemyCounters[key] || [];
+            const normalizedCounters = rawCounters.map(c => normalizeHeroName(c));
+            
+            console.log(`  using key: ${key}, result:`, normalizedCounters);
+            return normalizedCounters;
+        }
+
+        async function loadMyTeamRecommendations() {
+            const grid = document.getElementById('myTeamGrid');
+            
+            if (!heroData) {
+                grid.innerHTML = '<div style="color:#666;grid-column:1/-1;text-align:center;padding:40px;">数据加载中，请稍候...</div>';
+                return;
+            }
+            
+            const myPos = parseInt(selectedMyPosition);
+            
+            const validHeroesForPosition = Object.keys(heroData.heroNames).filter(h => {
+                const hPos = heroPositions[h];
+                if (hPos !== myPos) return false;
+                if (enemyHeroes.includes(h)) return false;
+                return true;
+            });
+            
+            if (validHeroesForPosition.length === 0) {
+                grid.innerHTML = '<div style="color:#666;grid-column:1/-1;text-align:center;padding:40px;">该位置暂无数据，显示所有英雄...</div>';
+                return;
+            }
+            
+            grid.innerHTML = '<div style="color:#666;grid-column:1/-1;text-align:center;padding:40px;">加载推荐中... (' + selectedMyPosition + '号位)</div>';
+            
+            const heroCounters = heroData.heroCounters || {};
+            
+            const heroScores = {};
+            
+            validHeroesForPosition.forEach(heroName => {
+                let score = 0;
+                const vs = [];
+                const counterReasons = [];
+                
+                enemyHeroes.forEach(enemy => {
+                    if (!enemy) return;
+                    
+                    const enemyPos = heroPositions[enemy] || 1;
+                    
+                    const counterKeys = ['counter_1'];
+                    if (myPos === 3) counterKeys.push('counter_23');
+                    if (myPos >= 4) counterKeys.push('counter_45');
+                    
+                    let found = false;
+                    for (const key of counterKeys) {
+                        const rawCounters = heroCounters[enemy]?.[key] || [];
+                        const counters = rawCounters.map(c => normalizeHeroName(c));
+                        const normalizedHero = normalizeHeroName(heroName);
+                        
+                        if (counters.includes(normalizedHero) || counters.includes(heroName)) {
+                            found = true;
+                            if (enemyPos === 1) score += 3;
+                            else if (enemyPos === 2) score += 2;
+                            else score += 1;
+                            vs.push(enemy);
+                            counterReasons.push(`克制${enemy}(${enemyPos}号位)`);
+                            break;
+                        }
+                    }
+                });
+                
+                if (vs.length === 0) {
+                    score = 1;
+                    counterReasons.push('可用英雄');
+                }
+                
+                let counteredBy = null;
+                enemyHeroes.forEach(enemy => {
+                    if (!enemy || counteredBy) return;
+                    const enemyCounters = heroCounters[enemy];
+                    if (enemyCounters) {
+                        const rawAllCounters = [
+                            ...(enemyCounters.counter_1 || []),
+                            ...(enemyCounters.counter_23 || []),
+                            ...(enemyCounters.counter_45 || [])
+                        ];
+                        const allCounters = rawAllCounters.map(c => normalizeHeroName(c));
+                        if (allCounters.includes(heroName) || allCounters.includes(normalizeHeroName(heroName))) {
+                            counteredBy = enemy;
+                        }
+                    }
+                });
+                
+                heroScores[heroName] = { score, vs, counterReasons, counteredBy };
+            });
+            
+            const sortedHeroes = Object.entries(heroScores)
+                .sort((a, b) => b[1].score - a[1].score)
+                .slice(0, 12);
+            
+            grid.innerHTML = '';
+            
+            sortedHeroes.forEach(([name, data], index) => {
+                const isRecommended = index < 3;
+                
+                const card = document.createElement('div');
+                card.className = 'my-hero-card' + (isRecommended ? ' recommended' : '');
+                const reasonText = data.counteredBy 
+                    ? `${data.counterReasons.join(', ')} ⚠️被${data.counteredBy}克制`
+                    : data.counterReasons.join(', ');
+                card.innerHTML = `
+                    <div class="hero-avatar">${name.charAt(0)}</div>
+                    <div class="hero-name">${name}</div>
+                    <div class="hero-winrate">得分: ${data.score}</div>
+                    <div class="recommend-reason">${reasonText}</div>
+                `;
+                card.addEventListener('click', () => showHeroDetail(name));
+                grid.appendChild(card);
+            });
+            
+            if (sortedHeroes.length === 0) {
+                grid.innerHTML = '<div style="color:#666;grid-column:1/-1;text-align:center;padding:40px;">暂无推荐数据，请尝试其他位置</div>';
+            }
+            
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step2').classList.add('completed');
+            document.getElementById('step3').classList.add('active');
+        }
+
+        async function showHeroDetail(hero) {
+            const heroId = heroNameToId[hero] || 1;
+            const info = heroData.heroInfo[hero] || {};
+            if(hero==='斧王') alert('斧王 info: ' + JSON.stringify(info));
+            
+            const detail = document.getElementById('heroDetail');
+            document.getElementById('detailAvatar').innerHTML = `<span>${hero.charAt(0)}</span>`;
+            document.getElementById('detailHeroName').textContent = hero;
+            document.getElementById('detailPosition').textContent = heroPositions[hero] ? heroPositions[hero] + '号位' : '未知';
+            document.getElementById('detailDesc').textContent = info.desc || '点击上方推荐克制英雄查看详细出装';
+            
+            let itemsHtml = '';
+            if (info.items && info.items.length > 0) {
+                itemsHtml = `<div class="items-timeline-phase"><h4>出门装</h4><ul>${info.items.map(item => `<li>${item}</li>`).join('')}</ul></div>`;
+            } else {
+                itemsHtml = '<div style="color:#666;">暂无物品数据</div>';
+            }
+            
+            let skillHtml = '';
+            if (info.skill) {
+                const skills = info.skill.split('-');
+                skillHtml = `<div class="items-timeline-phase"><h4>技能加点</h4><ul>${skills.map(s => `<li class="skill-tag">${s}</li>`).join('')}</ul></div>`;
+            }
+            
+            let baseDmgHtml = '';
+            if (info.baseAttack) {
+                baseDmgHtml = `<div class="items-timeline-phase"><h4>基础伤害</h4><ul><li>攻击: ${info.baseAttack}</li><li>护甲: ${info.baseArmor || 0}</li><li>生命: ${info.baseHealth || 0}</li></ul></div>`;
+            }
+            
+            document.getElementById('detailItems').innerHTML = itemsHtml + skillHtml + baseDmgHtml;
+            
+            detail.style.display = 'block';
+            detail.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Don't use window.onload since we call init() after data loads
+    </script>
+</body>
+</html>
