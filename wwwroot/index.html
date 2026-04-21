@@ -386,6 +386,11 @@
             transition: all 0.3s ease;
             position: relative;
             overflow: hidden;
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
         }
 
         .hero-card:hover {
@@ -401,19 +406,26 @@
         }
 
         .hero-avatar {
-            width: 48px;
-            height: 48px;
+            width: 100%;
+            height: 80px;
             background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-card) 100%);
-            border-radius: 50%;
+            border-radius: 6px;
             margin: 0 auto 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 18px;
+            font-size: 24px;
             font-weight: 900;
             color: var(--accent-gold);
             border: 2px solid var(--border-default);
             transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .hero-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .hero-card:hover .hero-avatar {
@@ -1011,6 +1023,256 @@
                 gap: 16px;
             }
         }
+
+        .game-timer-section {
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-secondary) 100%);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.15);
+        }
+
+        .timer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .timer-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            color: var(--accent-cyan);
+            letter-spacing: 2px;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .timer-btn {
+            padding: 6px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .timer-btn:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .timer-btn.active {
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+            border-color: var(--accent-cyan);
+        }
+
+        .timer-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .timer-clock {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 48px;
+            font-weight: 900;
+            color: var(--accent-gold);
+            text-shadow: 0 0 20px rgba(255, 183, 0, 0.5);
+            letter-spacing: 4px;
+        }
+
+        .timer-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .timer-action-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, #00a8cc 100%);
+            border: none;
+            border-radius: 4px;
+            color: var(--bg-primary);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .timer-action-btn:hover {
+            box-shadow: var(--glow-cyan);
+            transform: translateY(-2px);
+        }
+
+        .timer-action-btn.pause {
+            background: linear-gradient(135deg, var(--accent-purple) 0%, #7c3aed 100%);
+        }
+
+        .timer-action-btn.reset {
+            background: linear-gradient(135deg, var(--accent-red) 0%, #cc2244 100%);
+        }
+
+        .current-phase {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border-left: 4px solid var(--accent-gold);
+        }
+
+        .phase-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .phase-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+
+        .reminders-section {
+            margin-top: 20px;
+        }
+
+        .reminder-category {
+            margin-bottom: 16px;
+        }
+
+        .reminder-category-title {
+            font-size: 13px;
+            color: var(--accent-cyan);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .reminder-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .reminder-item:hover {
+            border-color: var(--accent-gold);
+            transform: translateX(4px);
+        }
+
+        .reminder-item.important {
+            border-left: 3px solid var(--accent-red);
+            background: linear-gradient(135deg, rgba(255, 61, 90, 0.1) 0%, var(--bg-card) 100%);
+        }
+
+        .reminder-item.warning {
+            border-left: 3px solid var(--accent-gold);
+            background: linear-gradient(135deg, rgba(255, 183, 0, 0.1) 0%, var(--bg-card) 100%);
+        }
+
+        .reminder-item.tip {
+            border-left: 3px solid var(--accent-cyan);
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, var(--bg-card) 100%);
+        }
+
+        .reminder-time {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            color: var(--accent-gold);
+            margin-right: 10px;
+        }
+
+        .reminder-content {
+            font-size: 14px;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .reminder-context {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        .position-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .position-chip {
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .position-chip:hover {
+            border-color: var(--accent-cyan);
+        }
+
+        .position-chip.active {
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, #00a8cc 100%);
+            color: var(--bg-primary);
+            border-color: var(--accent-cyan);
+        }
+
+        .map-resource-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--bg-secondary);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--accent-purple);
+            margin-left: 8px;
+        }
+
+        .countdown-alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--accent-red) 0%, #cc2244 100%);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            box-shadow: 0 4px 20px rgba(255, 61, 90, 0.4);
+            z-index: 1000;
+            animation: pulse 1s infinite;
+            display: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .countdown-alert.show {
+            display: block;
+        }
     </style>
 </head>
 <body>
@@ -1020,13 +1282,76 @@
     </div>
     
     <div class="container">
-        <div class="phase-indicator">
+<div class="phase-indicator">
             <div class="phase-title" id="phaseTitle">阶段 1：选择敌方英雄</div>
             <div class="phase-steps">
                 <div class="phase-step active" id="step1">
                     <div class="step-number">1</div>
                     <div class="step-label">选择敌方5英雄</div>
                 </div>
+                <div class="phase-step" id="step2">
+                    <div class="step-number">2</div>
+                    <div class="step-label">选择我的位置</div>
+                </div>
+                <div class="phase-step" id="step3">
+                    <div class="step-number">3</div>
+                    <div class="step-label">查看推荐克制</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-timer-section" id="gameTimerSection" style="display: none;">
+            <button class="btn-reset" onclick="window.backToMyTeam()" style="margin-bottom: 16px;">
+                ← 返回选择位置
+            </button>
+            <div class="timer-header">
+                <div class="timer-title">⚔️ 游戏计时器</div>
+                <div class="timer-controls">
+<button class="timer-btn" onclick="window.setGamePhase('laning')">对线期</button>
+<button class="timer-btn" onclick="window.setGamePhase('mid')">中期</button>
+<button class="timer-btn" onclick="window.setGamePhase('late')">后期</button>
+                </div>
+            </div>
+            
+            <div class="timer-display">
+                <div class="timer-clock" id="timerClock">00:00</div>
+            </div>
+            
+            <div class="timer-actions">
+<button class="timer-action-btn" id="btnStartTimer" onclick="window.startTimer()">开始</button>
+<button class="timer-action-btn pause" id="btnPauseTimer" onclick="window.pauseTimer()">暂停</button>
+<button class="timer-action-btn" onclick="window.adjustTime(-60)">-1分钟</button>
+<button class="timer-action-btn" onclick="window.adjustTime(60)">+1分钟</button>
+<button class="timer-action-btn reset" onclick="window.resetTimer()">重置</button>
+            </div>
+
+            <div class="position-selector" style="margin-top: 20px;">
+                <span style="color: var(--text-secondary); font-size: 13px; margin-right: 12px;">我的位置:</span>
+<div class="position-chip" data-pos="1" onclick="window.selectTimerPosition(1)">1号位</div>
+<div class="position-chip" data-pos="2" onclick="window.selectTimerPosition(2)">2号位</div>
+<div class="position-chip" data-pos="3" onclick="window.selectTimerPosition(3)">3号位</div>
+<div class="position-chip active" data-pos="4" onclick="window.selectTimerPosition(4)">4号位</div>
+<div class="position-chip" data-pos="5" onclick="window.selectTimerPosition(5)">5号位</div>
+            </div>
+
+            <div class="current-phase">
+                <div class="phase-label">当前阶段</div>
+                <div class="phase-name" id="currentPhaseName">等待开始</div>
+            </div>
+
+            <div class="reminders-section" id="remindersSection">
+                <div class="reminder-category">
+                    <div class="reminder-category-title">📋 当前时刻提醒</div>
+                    <div id="currentReminders"></div>
+                </div>
+                <div class="reminder-category">
+                    <div class="reminder-category-title">🔜 即将到来</div>
+                    <div id="upcomingReminders"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="countdown-alert" id="countdownAlert"></div>
                 <div class="phase-step" id="step2">
                     <div class="step-number">2</div>
                     <div class="step-label">选择你的位置</div>
@@ -1042,39 +1367,39 @@
             <h2 class="section-title">敌方英雄选择 <span style="color: var(--accent-red);">（已选 <span id="enemyCount">0</span>/5）</span></h2>
             
             <div class="enemy-team" id="enemyTeam">
-                <div class="enemy-hero-slot" data-index="0" onclick="openEnemyPicker(0)">
+                <div class="enemy-hero-slot" data-index="0" onclick="window.openEnemyPicker(0)">
                     <div class="slot-number">1号位</div>
                     <div class="slot-icon">+</div>
                     <div class="slot-name">点击选择</div>
-                    <button class="remove-btn" onclick="event.stopPropagation(); removeEnemyHero(0)">×</button>
+                    <button class="remove-btn" onclick="event.stopPropagation(); window.removeEnemyHero(0)">×</button>
                 </div>
-                <div class="enemy-hero-slot" data-index="1" onclick="openEnemyPicker(1)">
+                <div class="enemy-hero-slot" data-index="1" onclick="window.openEnemyPicker(1)">
                     <div class="slot-number">2号位</div>
                     <div class="slot-icon">+</div>
                     <div class="slot-name">点击选择</div>
-                    <button class="remove-btn" onclick="event.stopPropagation(); removeEnemyHero(1)">×</button>
+                    <button class="remove-btn" onclick="event.stopPropagation(); window.removeEnemyHero(1)">×</button>
                 </div>
-                <div class="enemy-hero-slot" data-index="2" onclick="openEnemyPicker(2)">
+                <div class="enemy-hero-slot" data-index="2" onclick="window.openEnemyPicker(2)">
                     <div class="slot-number">3号位</div>
                     <div class="slot-icon">+</div>
                     <div class="slot-name">点击选择</div>
-                    <button class="remove-btn" onclick="event.stopPropagation(); removeEnemyHero(2)">×</button>
+                    <button class="remove-btn" onclick="event.stopPropagation(); window.removeEnemyHero(2)">×</button>
                 </div>
-                <div class="enemy-hero-slot" data-index="3" onclick="openEnemyPicker(3)">
+                <div class="enemy-hero-slot" data-index="3" onclick="window.openEnemyPicker(3)">
                     <div class="slot-number">4号位</div>
                     <div class="slot-icon">+</div>
                     <div class="slot-name">点击选择</div>
-                    <button class="remove-btn" onclick="event.stopPropagation(); removeEnemyHero(3)">×</button>
+                    <button class="remove-btn" onclick="event.stopPropagation(); window.removeEnemyHero(3)">×</button>
                 </div>
-                <div class="enemy-hero-slot" data-index="4" onclick="openEnemyPicker(4)">
+                <div class="enemy-hero-slot" data-index="4" onclick="window.openEnemyPicker(4)">
                     <div class="slot-number">5号位</div>
                     <div class="slot-icon">+</div>
                     <div class="slot-name">点击选择</div>
-                    <button class="remove-btn" onclick="event.stopPropagation(); removeEnemyHero(4)">×</button>
+                    <button class="remove-btn" onclick="event.stopPropagation(); window.removeEnemyHero(4)">×</button>
                 </div>
             </div>
 
-            <button class="btn-action" id="btnGoToMyTeam" onclick="goToMyTeamPhase()" disabled>
+            <button class="btn-action" id="btnGoToMyTeam" onclick="window.goToMyTeamPhase()" disabled>
                 下一步：选择我的位置 →
             </button>
             
@@ -1100,18 +1425,18 @@
             <div class="my-position-selector">
                 <h3>我 玩 的 位 置</h3>
                 <div class="position-buttons">
-                    <button class="position-button" data-position="1" onclick="selectMyPosition(1)">1号位 核心</button>
-                    <button class="position-button" data-position="2" onclick="selectMyPosition(2)">2号位 中单</button>
-                    <button class="position-button" data-position="3" onclick="selectMyPosition(3)">3号位 劣单</button>
-                    <button class="position-button active" data-position="4" onclick="selectMyPosition(4)">4号位 游走</button>
-                    <button class="position-button" data-position="5" onclick="selectMyPosition(5)">5号位 辅助</button>
+                    <button class="position-button" data-position="1" onclick="window.selectMyPosition(1)">1号位 核心</button>
+                    <button class="position-button" data-position="2" onclick="window.selectMyPosition(2)">2号位 中单</button>
+                    <button class="position-button" data-position="3" onclick="window.selectMyPosition(3)">3号位 劣单</button>
+                    <button class="position-button active" data-position="4" onclick="window.selectMyPosition(4)">4号位 游走</button>
+                    <button class="position-button" data-position="5" onclick="window.selectMyPosition(5)">5号位 辅助</button>
                 </div>
             </div>
 
             <div class="enemy-summary" id="enemySummary" style="background: var(--bg-card); padding: 16px; border-radius: 8px; margin-bottom: 20px; border: 1px solid var(--border-default);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                     <h3 style="color: var(--accent-red); font-size: 14px; margin: 0;">敌方阵容</h3>
-                    <button class="btn-reset" onclick="editEnemyTeam()">修改敌方 ×</button>
+                    <button class="btn-reset" onclick="window.editEnemyTeam()">修改敌方 ×</button>
                 </div>
                 <div class="enemy-team" id="enemyTeamSummary" style="justify-content: flex-start; gap: 8px;">
                 </div>
@@ -1119,6 +1444,10 @@
             
             <h3 style="color: var(--accent-cyan); margin-bottom: 16px; font-size: 14px;">推荐克制英雄（针对敌方组合）</h3>
             <div class="my-team-grid" id="myTeamGrid"></div>
+            
+            <button class="btn-action" id="btnGoToTimer" onclick="window.goToTimerPhase()" style="margin-top: 30px; width: 100%;">
+                下一步：开始游戏计时 →
+            </button>
         </div>
 
         <div class="hero-detail" id="heroDetail">
@@ -1267,7 +1596,7 @@
     "蝙蝠骑士": { "en": "Batrider", "abbr": "Bat", "nick": "蝙蝠" },
     "兽王": { "en": "Beastmaster", "abbr": "BM", "nick": "兽王" },
     "酒仙": { "en": "Brewmaster", "abbr": "Brew", "nick": "熊猫" },
-    "牛头人酋长": { "en": "Earth Shaker", "abbr": "ES", "nick": "牛头" },
+    "戴泽": { "en": "Dazzle", "abbr": "Dazzle", "nick": "暗牧" },
     "戴泽": { "en": "Dazzle", "abbr": "Dazzle", "nick": "暗牧" },
     "死亡先知": { "en": "Death Prophet", "abbr": "DP", "nick": "死亡先知" },
     "谜团": { "en": "Enigma", "abbr": "Enigma", "nick": "谜团" },
@@ -1284,13 +1613,13 @@
     "剧毒术士": { "en": "Venomancer", "abbr": "Veno", "nick": "剧毒" },
     "维萨吉": { "en": "Visage", "abbr": "Visage", "nick": "死灵龙" },
     "虚无之灵": { "en": "Void Spirit", "abbr": "VS", "nick": "紫猫" },
-    "风行者": { "en": "Windranger", "abbr": "WR", "nick": "风行" }
+    "风行者": { "en": "Windrunner", "abbr": "WR", "nick": "风行" }
   },
   "type": {
     "strength": ["炼金术士","斧王","钢背兽","半人马战行者","混沌骑士","发条技师","破晓辰星","末日使者","龙骑士","大地之灵","撼地者","上古巨神","哈斯卡","昆卡","拉戈","军团指挥官","噬魂鬼","狼人","马尔斯","暗夜魔王","食人魔魔法师","全能骑士","凤凰","兽","帕吉","斯拉达","裂魂人","斯温","潮汐猎人","伐木机","小小","树精卫士","巨牙海民","孽主","不朽尸王","冥魂大帝"],
     "agility": ["敌法师","血魔","赏金猎人","育母蜘蛛","克林克兹","卓尔游侠","灰烬之灵","虚空假面","矮人直升机","森海飞霞","主宰","凯兹","德鲁伊","露娜","美杜莎","米波","米拉娜","齐天大圣","变体精灵","娜迦海妖","幻影刺客","幻影长矛手","剃刀","力丸","影魔","斯拉克","矮人狙击手","幽鬼","圣堂刺客","恐怖利刃","巨魔战将","熊战士","复仇之魂","冥界亚龙","编织者"],
     "intelligence": ["远古冰魄","陈","水晶室女","黑暗贤者","邪影芳灵","干扰者","魅惑魔女","天涯墨客","祈求者","杰奇洛","光之守卫","拉席克","巫妖","莉娜","莱恩","缪尔塔","瘟疫法师","神谕者","殁境神蚀者","帕克","帕格纳","痛苦女王","环形大师","拉比克","暗影恶魔","暗影萨满","沉默术士","天怒法师","风暴之灵","修补匠","术士","寒冬飞龙","巫医","宙斯"],
-    "universal": ["亚巴顿","天穹守望者","弧光守望者","祸乱之源","蝙蝠骑士","兽王","酒仙","牛头人酋长","戴泽","死亡先知","谜团","艾欧","马格纳斯","马西","先知","司夜刺客","石鳞剑士","沙王","电炎绝手","灵熊","炸弹人","剧毒术士","维萨吉","虚无之灵","风行者"]
+    "universal": ["亚巴顿","天穹守望者","弧光守望者","祸乱之源","蝙蝠骑士","兽王","酒仙","戴泽","死亡先知","谜团","艾欧","马格纳斯","马西","先知","司夜刺客","石鳞剑士","沙王","电炎绝手","灵熊","炸弹人","剧毒术士","维萨吉","虚无之灵","风行者"]
   },
   "heroPositions": {
     "敌法师": 1, "幽鬼": 1, "恐怖利刃": 1, "美杜莎": 1, "巨魔战将": 1, "幻影长矛手": 1, "变体精灵": 1, "主宰": 1, "卓尔游侠": 1, "娜迦海妖": 1,
@@ -1435,6 +1764,83 @@
     "虚无之灵": {"counter_1":["夜魔","全局沉默"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]},
     "风行者": {"counter_1":["祸乱之源","睡大"],"counter_23":["风行者","卓尔游侠","矮人狙击手"],"counter_45":["血魔","斯温","幻影刺客"]}
   },
+  "heroBuildRules": {
+    "strength": {
+      "name": "力量英雄",
+      "coreRules": "跳刀先手开团、刃甲反制物理爆发、BKB免疫控制",
+      "keyItems": ["跳刀", "刃甲", "BKB", "强袭", "龙心"]
+    },
+    "agility": {
+      "name": "敏捷英雄",
+      "coreRules": "分身输出核心、狂战刷钱支撑、假腿支撑攻速",
+      "keyItems": ["分身", "狂战", "假腿", "蝴蝶", "黯灭"]
+    },
+    "intelligence": {
+      "name": "智力英雄",
+      "coreRules": "以太加施法距离，微光/推推救人、以太+羊刀输出",
+      "keyItems": ["以太", "微光", "推推", "A杖", "羊刀"]
+    },
+    "universal": {
+      "name": "全才英雄",
+      "coreRules": "辅助位选保命装（绿鞋微光推推），核心位选输出装（假腿巫术之刃A杖）",
+      "keyItems": ["绿鞋", "微光", "推推", "A杖", "假腿", "希瓦"]
+    }
+  },
+  "heroItemBuilds": {
+    "斧王":{"start":["补刀斧","铁树枝干×3","树之祭祀"],"core":["跳刀","刃甲","BKB"]},
+    "钢背兽":{"start":["压制之刃","铁树枝干×2","树之祭祀"],"core":["先锋盾","血精石","希瓦"]},
+    "半人马战行者":{"start":["指环","圆环×2","树之祭祀"],"core":["跳刀","刃甲","龙心"]},
+    "混沌骑士":{"start":["补刀斧","铁树枝干×2","树之祭祀"],"core":["连击刀","幻影斧","龙心"]},
+    "撼地者":{"start":["圆环","铁树枝干×2","树之祭祀"],"core":["跳刀","A杖","羊刀"]},
+    "噬魂鬼":{"start":["补刀斧","铁树枝干×2","树之祭祀"],"core":["臂章","黯灭","电锤"]},
+    "冥魂大帝":{"start":["补刀斧","铁树枝干×2","树之祭祀"],"core":["辉耀","跳刀","刃甲"]},
+    "末日使者":{"start":["压制之刃","树之祭祀","治疗药膏"],"core":["点金","跳刀","刷新"]},
+    "小小":{"start":["补刀斧","铁树枝干×2","树之祭祀"],"core":["跳刀","连击刀","强袭"]},
+    "斯温":{"start":["压制之刃","铁树枝干×2","树之祭祀"],"core":["假腿","连击刀","BKB"]},
+    "全能骑士":{"start":["压制之刃","铁树枝干×2","树之祭祀"],"core":["绿鞋","卫士鞋","莲花"]},
+    "不朽尸王":{"start":["圆环","铁树枝干×2","治疗药膏"],"core":["绿鞋","祭品","希瓦"]},
+    "潮汐猎人":{"start":["指环","圆环","树之祭祀"],"core":["跳刀","BKB","希瓦"]},
+    "伐木机":{"start":["圆环","树之祭祀","治疗药膏"],"core":["秘法","血精石","希瓦"]},
+    "巨牙海民":{"start":["压制之刃","铁树枝干×2","树之祭祀"],"core":["战鼓","影刃","BKB"]},
+    "裂魂人":{"start":["压制之刃","铁树枝干×2","树之祭祀"],"core":["暗影之锋","跳刀","BKB"]},
+    "马尔斯":{"start":["压制之刃","铁树枝干×2","树之祭祀"],"core":["跳刀","黯灭","BKB"]},
+    "破晓辰星":{"start":["压制之刃","铁树枝干×2","树之祭祀"],"core":["连击刀","黯灭","BKB"]},
+    "兽王":{"start":["压制之刃","铁树枝干×2","树之祭祀"],"core":["战鼓","跳刀","A杖"]},
+    "龙骑士":{"start":["压制之刃","铁树枝干×2","树之祭祀"],"core":["假腿","跳刀","法师克星"]},
+    "敌法师":{"start":["补刀斧","铁树枝干×2","树之祭祀"],"core":["狂战","分身","晕锤"]},
+    "幻影刺客":{"start":["仙灵火","圆环","树之祭祀"],"core":["狂战","BKB","黯灭"]},
+    "主宰":{"start":["补刀斧","圆环","树之祭祀"],"core":["相位","分身","蝴蝶"]},
+    "幽鬼":{"start":["补刀斧","圆环","树之祭祀"],"core":["辉耀","散华对剑","龙心"]},
+    "变体精灵":{"start":["仙灵火","圆环","树之祭祀"],"core":["假腿","分身","虚灵刀"]},
+    "圣堂刺客":{"start":["铁树枝干×3","树之祭祀","治疗药膏"],"core":["跳刀","黯灭","BKB"]},
+    "幻影长矛手":{"start":["补刀斧","圆环","树之祭祀"],"core":["散失","分身","龙心"]},
+    "美杜莎":{"start":["守护指环","铁树枝干×2","树之祭祀"],"core":["分身","冰眼","蝴蝶"]},
+    "斯拉克":{"start":["仙灵火","属性装","树之祭祀"],"core":["散失","连击刀","鱼叉"]},
+    "卓尔游侠":{"start":["守护指环","铁树枝干×2","树之祭祀"],"core":["假腿","推推","分身"]},
+    "矮人狙击手":{"start":["系带","铁树枝干×2","树之祭祀"],"core":["推推","蝴蝶","大炮"]},
+    "血魔":{"start":["补刀斧","圆环","树之祭祀"],"core":["相位","BKB","大隐刀"]},
+    "影魔":{"start":["仙灵火","圆环","树之祭祀"],"core":["跳刀","BKB","黯灭"]},
+    "莉娜":{"start":["铁树枝干×3","树之祭祀","治疗药膏"],"core":["假腿","以太","BKB"]},
+    "修补匠":{"start":["铁树枝干×3","树之祭祀","治疗药膏"],"core":["玲珑心","圣灯","跳刀"]},
+    "宙斯":{"start":["仙灵火","挂件","树之祭祀"],"core":["飞鞋","A杖","玲珑心"]},
+    "莱恩":{"start":["侦查守卫","岗哨守卫","树之祭祀"],"core":["绿鞋","跳刀","A杖"]},
+    "水晶室女":{"start":["芒果×2","流弹","树之祭祀"],"core":["绿鞋","微光","跳刀"]},
+    "巫医":{"start":["芒果×2","流弹","树之祭祀"],"core":["绿鞋","A杖","微光"]},
+    "巫妖":{"start":["芒果×2","流弹","树之祭祀"],"core":["绿鞋","A杖","祭品"]},
+    "拉比克":{"start":["芒果×2","流弹","树之祭祀"],"core":["秘法","跳刀","以太"]},
+    "干扰者":{"start":["芒果×2","流弹","树之祭祀"],"core":["秘法","A杖","吹风"]},
+    "痛苦女王":{"start":["仙灵火","挂件","树之祭祀"],"core":["假腿","刃甲","BKB"]},
+    "风暴之灵":{"start":["仙灵火","挂件","树之祭祀"],"core":["假腿","林肯","BKB"]},
+    "死亡先知":{"start":["铁树枝干×3","树之祭祀","治疗药膏"],"core":["秘法","推推","希瓦"]},
+    "沉默术士":{"start":["挂件","铁树枝干×2","树之祭祀"],"core":["假腿","巫术之刃","飓风"]},
+    "暗影萨满":{"start":["芒果×2","流弹","树之祭祀"],"core":["秘法","跳刀","A杖"]},
+    "光之守卫":{"start":["属性装","芒果","树之祭祀"],"core":["飞鞋","战鼓","A杖"]},
+    "谜团":{"start":["压制之刃","铁树枝干×2","树之祭祀"],"core":["绿鞋","A杖","刷新"]},
+    "酒仙":{"start":["压制之刃","铁树枝干×2","树之祭祀"],"core":["战鼓","跳刀","A杖"]},
+    "马格纳斯":{"start":["压制之刃","铁树枝干×2","树之祭祀"],"core":["跳刀","刷新","A杖"]},
+    "先知":{"start":["铁树枝干×3","树之祭祀","治疗药膏"],"core":["推推","A杖","羊刀"]},
+    "赏金猎人":{"start":["仙灵火","属性装","树之祭祀"],"core":["秘法/相位","战鼓","A杖"]}
+  },
 "heroInfo": {
     "斧王":{"pos":"3号位 先手/坦克","items":["压制之刃","铁树枝干×3","树之祭祀","治疗药膏"],"skill":"E-W-Q-E-Q-E-R-E-Q-W-Q-W","desc":"反击螺旋清线，吼住秒杀，团战开团神器"},
     "钢背兽":{"pos":"3号位 肉盾/线霸","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"Q-W-Q-W-Q-W-R-W-Q-E-Q-E","desc":"背刺减伤，鼻涕耗血，克制持续物理输出"},
@@ -1496,7 +1902,6 @@
     "蝙蝠骑士":{"pos":"2/3号位 先手","items":["压制之刃","树之祭祀","治疗药膏","净化药水"],"skill":"Q-W-Q-W-Q-W-R-E-Q-E-Q","desc":"黏性燃油，钩子先手，克制隐身"},
     "兽王":{"pos":"3号位 先手/推进","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-Q-W-Q-W-Q-R-E-W-E-W","desc":"飞斧控制，大招鹰猪，召唤物强"},
     "酒仙":{"pos":"3号位 团控","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-E-W-E-W-E-R-W-Q-W-Q","desc":"分身晕人，大招风熊猫，团战强控"},
-    "牛头人酋长":{"pos":"3/4号位 团控","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-Q-W-Q-W-Q-R-E-W-E-W","desc":"沟壑控制，星落团控，团战核心"},
     "戴泽":{"pos":"5号位 辅助","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-W-Q-W-Q","desc":"暗影护盾，薄葬救人，推线快"},
     "艾欧":{"pos":"4/5号位 辅助","items":["侦查守卫","岗哨守卫","树之祭祀","治疗药膏","净化药水"],"skill":"W-E-W-E-W-E-R-Q-W-Q-W","desc":"套子加速，救人于千里，克制爆发"},
     "马格纳斯":{"pos":"3号位 团控","items":["压制之刃","铁树枝干×2","树之祭祀","治疗药膏"],"skill":"W-E-W-E-W-E-R-W-Q-W-Q","desc":"冲击波+拱物体，大招超远距离先手"},
@@ -1534,7 +1939,6 @@
             "骷髅王": "冥魂大帝",
             "混沌": "混沌骑士",
             "小牛": "撼地者",
-            "牛头": "牛头人酋长",
             "猛犸": "马格纳斯",
             "白牛": "裂魂人",
             "夜魔": "暗夜魔王",
@@ -1667,17 +2071,336 @@
             return document.querySelector('.category-tab.active')?.dataset.category || 'strength';
         }
 
+        function getActivePositionFilter() {
+            return null;
+        }
+
+        window.heroUrlNameMap = window.heroUrlNameMap || {
+            'Anti-Mage': 'antimage',
+            'Axe': 'axe',
+            'Bane': 'bane',
+            'Bloodseeker': 'bloodseeker',
+            'Crystal Maiden': 'crystal_maiden',
+            'Drow Ranger': 'drow_ranger',
+            'Earthshaker': 'earthshaker',
+            'Juggernaut': 'juggernaut',
+            'Mirana': 'mirana',
+            'Morphling': 'morphling',
+            'Shadow Fiend': 'nevermore',
+            'Phantom Lancer': 'phantom_lancer',
+            'Puck': 'puck',
+            'Pudge': 'pudge',
+            'Razor': 'razor',
+            'Sand King': 'sand_king',
+            'Storm Spirit': 'storm_spirit',
+            'Sven': 'sven',
+            'Tiny': 'tiny',
+            'Vengeful Spirit': 'vengefulspirit',
+            'Windrunner': 'windrunner',
+            'Zeus': 'zuus',
+            'Kunkka': 'kunkka',
+            'Lina': 'lina',
+            'Lion': 'lion',
+            'Shadow Shaman': 'shadow_shaman',
+            'Slardar': 'slardar',
+            'Tidehunter': 'tidehunter',
+            'Witch Doctor': 'witch_doctor',
+            'Lich': 'lich',
+            'Riki': 'riki',
+            'Enigma': 'enigma',
+            'Tinker': 'tinker',
+            'Sniper': 'sniper',
+            'Necrophos': 'necrolyte',
+            'Warlock': 'warlock',
+            'Beastmaster': 'beastmaster',
+            'Queen of Pain': 'queenofpain',
+            'Venomancer': 'venomancer',
+            'Faceless Void': 'faceless_void',
+            'Wraith King': 'skeleton_king',
+            'Death Prophet': 'death_prophet',
+            'Phantom Assassin': 'phantom_assassin',
+            'Pugna': 'pugna',
+            'Templar Assassin': 'templar_assassin',
+            'Viper': 'viper',
+            'Luna': 'luna',
+            'Dragon Knight': 'dragon_knight',
+            'Dazzle': 'dazzle',
+            'Clockwerk': 'rattletrap',
+            'Leshrac': 'leshrac',
+            "Nature's Prophet": 'furion',
+            'Lifestealer': 'life_stealer',
+            'Dark Seer': 'dark_seer',
+            'Clinkz': 'clinkz',
+            'Omniknight': 'omniknight',
+            'Enchantress': 'enchantress',
+            'Huskar': 'huskar',
+            'Night Stalker': 'night_stalker',
+            'Broodmother': 'broodmother',
+            'Bounty Hunter': 'bounty_hunter',
+            'Weaver': 'weaver',
+            'Jakiro': 'jakiro',
+            'Batrider': 'batrider',
+            'Chen': 'chen',
+            'Spectre': 'spectre',
+            'Ancient Apparition': 'ancient_apparition',
+            'Doom': 'doom_bringer',
+            'Ursa': 'ursa',
+            'Spirit Breaker': 'spirit_breaker',
+            'Gyrocopter': 'gyrocopter',
+            'Alchemist': 'alchemist',
+            'Invoker': 'invoker',
+            'Silencer': 'silencer',
+            'Outworld Destroyer': 'obsidian_destroyer',
+            'Lycan': 'lycan',
+            'Brewmaster': 'brewmaster',
+            'Shadow Demon': 'shadow_demon',
+            'Lone Druid': 'lone_druid',
+            'Chaos Knight': 'chaos_knight',
+            'Meepo': 'meepo',
+            'Treant Protector': 'treant',
+            'Ogre Magi': 'ogre_magi',
+            'Undying': 'undying',
+            'Rubick': 'rubick',
+            'Disruptor': 'disruptor',
+            'Nyx Assassin': 'nyx_assassin',
+            'Naga Siren': 'naga_siren',
+            'Keeper of the Light': 'keeper_of_the_light',
+            'Io': 'wisp',
+            'Visage': 'visage',
+            'Slark': 'slark',
+            'Medusa': 'medusa',
+            'Troll Warlord': 'troll_warlord',
+            'Centaur Warrunner': 'centaur',
+            'Magnus': 'magnataur',
+            'Timbersaw': 'shredder',
+            'Bristleback': 'bristleback',
+            'Tusk': 'tusk',
+            'Skywrath Mage': 'skywrath_mage',
+            'Abaddon': 'abaddon',
+            'Elder Titan': 'elder_titan',
+            'Legion Commander': 'legion_commander',
+            'Techies': 'techies',
+            'Ember Spirit': 'ember_spirit',
+            'Earth Spirit': 'earth_spirit',
+            'Underlord': 'abyssal_underlord',
+            'Terrorblade': 'terrorblade',
+            'Phoenix': 'phoenix',
+            'Oracle': 'oracle',
+            'Winter Wyvern': 'winter_wyvern',
+            'Arc Warden': 'arc_warden',
+            'Monkey King': 'monkey_king',
+            'Dark Willow': 'dark_willow',
+            'Pangolier': 'pangolier',
+            'Grimstroke': 'grimstroke',
+            'Hoodwink': 'hoodwink',
+            'Void Spirit': 'void_spirit',
+            'Snapfire': 'snapfire',
+            'Mars': 'mars',
+            'Ringmaster': 'ringmaster',
+            'Dawnbreaker': 'dawnbreaker',
+            'Marci': 'marci',
+            'Primal Beast': 'primal_beast',
+            'Muerta': 'muerta',
+            'Kez': 'kez',
+            'Largo': 'largo'
+        };
+
         function renderHeroGrid(search = '') {
-            const heroGrid = document.getElementById('heroGrid');
+            if (!heroGrid) return;
             heroGrid.innerHTML = '';
             
-            let heroes = search ? searchHeroes(search) : getHeroesByAttribute(getActiveCategory());
+            const category = getActiveCategory();
+            const posFilter = getActivePositionFilter();
             
-            heroes.forEach(name => {
+            let categoryHeroes = getHeroesByAttribute(category);
+            
+            if (search) {
+                categoryHeroes = categoryHeroes.filter(name => 
+                    name.toLowerCase().includes(search.toLowerCase()) || name.includes(search)
+                );
+            }
+            
+            const heroUrlNameMap = {
+                'Anti-Mage': 'antimage',
+                'Axe': 'axe',
+                'Bane': 'bane',
+                'Bloodseeker': 'bloodseeker',
+                'Crystal Maiden': 'crystal_maiden',
+                'Drow Ranger': 'drow_ranger',
+                'Earthshaker': 'earthshaker',
+                'Juggernaut': 'juggernaut',
+                'Mirana': 'mirana',
+                'Morphling': 'morphling',
+                'Shadow Fiend': 'nevermore',
+                'Phantom Lancer': 'phantom_lancer',
+                'Puck': 'puck',
+                'Pudge': 'pudge',
+                'Razor': 'razor',
+                'Sand King': 'sand_king',
+                'Storm Spirit': 'storm_spirit',
+                'Sven': 'sven',
+                'Tiny': 'tiny',
+                'Vengeful Spirit': 'vengefulspirit',
+                'Windrunner': 'windrunner',
+                'Zeus': 'zuus',
+                'Kunkka': 'kunkka',
+                'Lina': 'lina',
+                'Lion': 'lion',
+                'Shadow Shaman': 'shadow_shaman',
+                'Slardar': 'slardar',
+                'Tidehunter': 'tidehunter',
+                'Witch Doctor': 'witch_doctor',
+                'Lich': 'lich',
+                'Riki': 'riki',
+                'Enigma': 'enigma',
+                'Tinker': 'tinker',
+                'Sniper': 'sniper',
+                'Necrophos': 'necrolyte',
+                'Warlock': 'warlock',
+                'Beastmaster': 'beastmaster',
+                'Queen of Pain': 'queenofpain',
+                'Venomancer': 'venomancer',
+                'Faceless Void': 'faceless_void',
+                'Wraith King': 'skeleton_king',
+                'Death Prophet': 'death_prophet',
+                'Phantom Assassin': 'phantom_assassin',
+                'Pugna': 'pugna',
+                'Templar Assassin': 'templar_assassin',
+                'Viper': 'viper',
+                'Luna': 'luna',
+                'Dragon Knight': 'dragon_knight',
+                'Dazzle': 'dazzle',
+                'Clockwerk': 'rattletrap',
+                'Leshrac': 'leshrac',
+                "Nature's Prophet": 'furion',
+                'Lifestealer': 'life_stealer',
+                'Dark Seer': 'dark_seer',
+                'Clinkz': 'clinkz',
+                'Omniknight': 'omniknight',
+                'Enchantress': 'enchantress',
+                'Huskar': 'huskar',
+                'Night Stalker': 'night_stalker',
+                'Broodmother': 'broodmother',
+                'Bounty Hunter': 'bounty_hunter',
+                'Weaver': 'weaver',
+                'Jakiro': 'jakiro',
+                'Batrider': 'batrider',
+                'Chen': 'chen',
+                'Spectre': 'spectre',
+                'Ancient Apparition': 'ancient_apparition',
+                'Doom': 'doom_bringer',
+                'Ursa': 'ursa',
+                'Spirit Breaker': 'spirit_breaker',
+                'Gyrocopter': 'gyrocopter',
+                'Alchemist': 'alchemist',
+                'Invoker': 'invoker',
+                'Silencer': 'silencer',
+                'Outworld Destroyer': 'obsidian_destroyer',
+                'Lycan': 'lycan',
+                'Brewmaster': 'brewmaster',
+                'Shadow Demon': 'shadow_demon',
+                'Lone Druid': 'lone_druid',
+                'Chaos Knight': 'chaos_knight',
+                'Meepo': 'meepo',
+                'Treant Protector': 'treant',
+                'Ogre Magi': 'ogre_magi',
+                'Undying': 'undying',
+                'Rubick': 'rubick',
+                'Disruptor': 'disruptor',
+                'Nyx Assassin': 'nyx_assassin',
+                'Naga Siren': 'naga_siren',
+                'Keeper of the Light': 'keeper_of_the_light',
+                'Io': 'wisp',
+                'Visage': 'visage',
+                'Slark': 'slark',
+                'Medusa': 'medusa',
+                'Troll Warlord': 'troll_warlord',
+                'Centaur Warrunner': 'centaur',
+                'Magnus': 'magnataur',
+                'Timbersaw': 'shredder',
+                'Bristleback': 'bristleback',
+                'Tusk': 'tusk',
+                'Skywrath Mage': 'skywrath_mage',
+                'Abaddon': 'abaddon',
+                'Elder Titan': 'elder_titan',
+                'Legion Commander': 'legion_commander',
+                'Techies': 'techies',
+                'Ember Spirit': 'ember_spirit',
+                'Earth Spirit': 'earth_spirit',
+                'Underlord': 'abyssal_underlord',
+                'Terrorblade': 'terrorblade',
+                'Phoenix': 'phoenix',
+                'Oracle': 'oracle',
+                'Winter Wyvern': 'winter_wyvern',
+                'Arc Warden': 'arc_warden',
+                'Monkey King': 'monkey_king',
+                'Dark Willow': 'dark_willow',
+                'Pangolier': 'pangolier',
+                'Grimstroke': 'grimstroke',
+                'Hoodwink': 'hoodwink',
+                'Void Spirit': 'void_spirit',
+                'Snapfire': 'snapfire',
+                'Mars': 'mars',
+                'Ringmaster': 'ringmaster',
+                'Dawnbreaker': 'dawnbreaker',
+                'Marci': 'marci',
+                'Primal Beast': 'primal_beast',
+                'Muerta': 'muerta',
+                'Kez': 'kez',
+                'Largo': 'largo',
+                'Centaur Warrunner': 'centaur',
+                'Sand King': 'sand_king',
+                'Shadow Shaman': 'shadow_shaman',
+                'Vengeful Spirit': 'vengefulspirit',
+                'Witch Doctor': 'witch_doctor',
+                'Queen of Pain': 'queenofpain',
+                'Necrolyte': 'necrolyte',
+                'Death Prophet': 'death_prophet',
+                'Skeleton King': 'skeleton_king',
+                'Dark Seer': 'dark_seer',
+                'Enchantress': 'enchantress',
+                'Beastmaster': 'beastmaster',
+                'Jakiro': 'jakiro',
+                'Leshrac': 'leshrac',
+                'Spirit Breaker': 'spirit_breaker',
+                'Gyrocopter': 'gyrocopter',
+                'Invoker': 'invoker',
+                'Silencer': 'silencer',
+                'Obsidian Destroyer': 'obsidian_destroyer',
+                'Brewmaster': 'brewmaster',
+                'Shadow Demon': 'shadow_demon',
+                'Lone Druid': 'lone_druid',
+                'Treant Protector': 'treant',
+                'Io': 'wisp',
+                'Visage': 'visage',
+                'Tidehunter': 'tidehunter',
+                'Timbersaw': 'shredder',
+                'Centaur Warrunner': 'centaur',
+                'Magnus': 'magnataur',
+                'Faceless Void': 'faceless_void',
+                'Phantom Lancer': 'phantom_lancer',
+                'Phantom Assassin': 'phantom_assassin',
+                'Templar Assassin': 'templar_assassin',
+                'Shadow Fiend': 'nevermore',
+                'Troll Warlord': 'troll_warlord',
+                'Vengeful Spirit': 'vengefulspirit',
+                'Winter Wyvern': 'winter_wyvern',
+                'Arc Warden': 'arc_warden',
+                'Monkey King': 'monkey_king'
+            };
+            
+            categoryHeroes.forEach(name => {
                 const card = document.createElement('div');
                 card.className = 'hero-card';
                 const heroInfo = heroData.heroNames[name] || {};
-                card.innerHTML = `<div class="hero-avatar">${name.charAt(0)}</div><div class="hero-name">${name}</div>`;
+                let heroEn = heroInfo.en || name;
+                const heroUrlName = heroUrlNameMap[heroEn] || heroEn.toLowerCase().replace(/\s+/g, '_').replace(/-/g, '_');
+                card.innerHTML = `
+                    <div class="hero-avatar" style="background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));">
+                        <img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/${heroUrlName}.png" loading="lazy" decoding="async" onerror="this.style.display='none'">
+                    </div>
+                    <div class="hero-name">${name}</div>
+                `;
                 card.addEventListener('click', () => selectEnemyHero(name));
                 heroGrid.appendChild(card);
             });
@@ -1703,13 +2426,36 @@
             document.getElementById('step1').classList.remove('active');
             document.getElementById('step1').classList.add('completed');
             document.getElementById('step2').classList.add('active');
+            document.getElementById('step3').classList.remove('active');
             document.getElementById('phaseTitle').textContent = '阶段 2：选择你的位置';
             
             document.getElementById('enemySelection').style.display = 'none';
             document.getElementById('myTeamSection').style.display = 'block';
+            document.getElementById('gameTimerSection').style.display = 'none';
             
             updateEnemySummary();
             loadMyTeamRecommendations();
+        };
+        
+        window.goToTimerPhase = function() {
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step2').classList.add('completed');
+            document.getElementById('step3').classList.add('active');
+            document.getElementById('phaseTitle').textContent = '阶段 3：游戏进行中';
+            
+            document.getElementById('myTeamSection').style.display = 'none';
+            document.getElementById('gameTimerSection').style.display = 'block';
+            
+            window.initTimer();
+        };
+        
+        window.backToMyTeam = function() {
+            document.getElementById('step3').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+            document.getElementById('phaseTitle').textContent = '阶段 2：选择你的位置';
+            
+            document.getElementById('gameTimerSection').style.display = 'none';
+            document.getElementById('myTeamSection').style.display = 'block';
         };
 
         function updateEnemySummary() {
@@ -1728,21 +2474,26 @@
             document.getElementById('step1').classList.add('active');
             document.getElementById('step1').classList.remove('completed');
             document.getElementById('step2').classList.remove('active');
+            document.getElementById('step3').classList.remove('active');
             document.getElementById('phaseTitle').textContent = '阶段 1：选择敌方英雄';
             
             document.getElementById('myTeamSection').style.display = 'none';
+            document.getElementById('gameTimerSection').style.display = 'none';
             document.getElementById('enemySelection').style.display = 'block';
         };
 
         window.selectMyPosition = function(pos) {
             console.log('selectMyPosition called', pos);
             selectedMyPosition = pos;
+            currentPosition = pos;
             document.querySelectorAll('.position-button').forEach(b => b.classList.remove('active'));
             document.querySelector(`.position-button[data-position="${pos}"]`).classList.add('active');
+            document.querySelectorAll('.position-chip').forEach(chip => chip.classList.remove('active'));
+            document.querySelector(`.position-chip[data-pos="${pos}"]`).classList.add('active');
             loadMyTeamRecommendations();
         };
 
-        function updateEnemyTeamUI() {
+        window.updateEnemyTeamUI = function updateEnemyTeamUI() {
             const positionLabels = ["1号位", "2号位", "3号位", "4号位", "5号位"];
             enemyHeroes.forEach((hero, i) => {
                 const slot = document.querySelector(`.enemy-hero-slot[data-index="${i}"]`);
@@ -1756,12 +2507,12 @@
                     slot.querySelector('.slot-name').textContent = '点击选择';
                 }
             });
-        }
+        };
 
-        function updateEnemyCount() {
+        window.updateEnemyCount = function updateEnemyCount() {
             const count = enemyHeroes.filter(h => h).length;
             document.getElementById('enemyCount').textContent = count;
-        }
+        };
 
         const counterPriority = {
             1: { primary: 1, secondary: [2, 3], tertiary: [4, 5] },
@@ -1931,41 +2682,537 @@
         }
 
         async function showHeroDetail(hero) {
-            const heroId = heroNameToId[hero] || 1;
-            const info = heroData.heroInfo[hero] || {};
-            if(hero==='斧王') alert('斧王 info: ' + JSON.stringify(info));
+            console.log('显示英雄详情:', hero);
             
             const detail = document.getElementById('heroDetail');
-            document.getElementById('detailAvatar').innerHTML = `<span>${hero.charAt(0)}</span>`;
-            document.getElementById('detailHeroName').textContent = hero;
-            document.getElementById('detailPosition').textContent = heroPositions[hero] ? heroPositions[hero] + '号位' : '未知';
-            document.getElementById('detailDesc').textContent = info.desc || '点击上方推荐克制英雄查看详细出装';
+            const detailAvatar = document.getElementById('detailAvatar');
+            const detailHeroName = document.getElementById('detailHeroName');
+            const detailPosition = document.getElementById('detailPosition');
+            const detailItems = document.getElementById('detailItems');
+            const detailDesc = document.getElementById('detailDesc');
             
-            let itemsHtml = '';
-            if (info.items && info.items.length > 0) {
-                itemsHtml = `<div class="items-timeline-phase"><h4>出门装</h4><ul>${info.items.map(item => `<li>${item}</li>`).join('')}</ul></div>`;
-            } else {
-                itemsHtml = '<div style="color:#666;">暂无物品数据</div>';
-            }
-            
-            let skillHtml = '';
-            if (info.skill) {
-                const skills = info.skill.split('-');
-                skillHtml = `<div class="items-timeline-phase"><h4>技能加点</h4><ul>${skills.map(s => `<li class="skill-tag">${s}</li>`).join('')}</ul></div>`;
-            }
-            
-            let baseDmgHtml = '';
-            if (info.baseAttack) {
-                baseDmgHtml = `<div class="items-timeline-phase"><h4>基础伤害</h4><ul><li>攻击: ${info.baseAttack}</li><li>护甲: ${info.baseArmor || 0}</li><li>生命: ${info.baseHealth || 0}</li></ul></div>`;
-            }
-            
-            document.getElementById('detailItems').innerHTML = itemsHtml + skillHtml + baseDmgHtml;
+            const heroInfo = heroData.heroNames[hero] || {};
+            const heroItemInfo = heroData.heroInfo[hero] || {};
+            let heroEn = heroInfo.en || hero;
+            const heroUrlName = heroUrlNameMap[heroEn] || heroEn.toLowerCase().replace(/\s+/g, '_').replace(/-/g, '_');
+            const imageUrl = heroUrlName ? `https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/${heroUrlName}.png` : '';
+            detailAvatar.innerHTML = `<img src="${imageUrl}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'" alt="${hero}">`;
+            detailHeroName.textContent = hero;
+            detailPosition.textContent = heroPositions[hero] ? heroPositions[hero] + '号位' : '未知';
+            detailDesc.textContent = heroItemInfo.desc || '点击上方推荐克制英雄查看详细出装';
             
             detail.style.display = 'block';
+            
+            const heroItemBuilds = heroData.heroItemBuilds || {};
+            const heroBuildRules = heroData.heroBuildRules || {};
+            
+            // 判断英雄属性类型
+            let heroAttr = 'strength';
+            const heroTypeData = heroData.type || {};
+            const strHeroes = heroTypeData.strength || [];
+            const agiHeroes = heroTypeData.agility || [];
+            const intHeroes = heroTypeData.intelligence || [];
+            const uniHeroes = heroTypeData.universal || [];
+            if (agiHeroes.includes(hero)) {
+                heroAttr = 'agility';
+            } else if (intHeroes.includes(hero)) {
+                heroAttr = 'intelligence';
+            } else if (uniHeroes.includes(hero)) {
+                heroAttr = 'universal';
+            }
+            
+            let html = '';
+            
+            // 1. 显示核心出装规则（按属性）
+            if (heroBuildRules[heroAttr]) {
+                const rules = heroBuildRules[heroAttr];
+                html += `<div class="items-timeline-phase" style="border-color: var(--accent-gold);">
+                    <h4>⚔️ ${rules.name}核心规则</h4>
+                    <p style="color: var(--text-secondary); font-size: 13px; margin: 8px 0;">${rules.coreRules}</p>
+                    <p style="color: var(--accent-cyan); font-size: 12px;">关键装备: ${rules.keyItems.join(' → ')}</p>
+                </div>`;
+            }
+            
+            // 2. 显示单个英雄出装推荐（合并出门装+中后期核心）
+            const heroBuild = heroItemBuilds[hero];
+            if (heroBuild) {
+                const startItems = heroBuild.start ? heroBuild.start.join('、') : '';
+                const coreItems = heroBuild.core ? heroBuild.core.join('、') : '';
+                html += `<div class="items-timeline-phase">
+                    <h4>🎒 ${hero} 出装推荐</h4>
+                    <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+                        <div><span style="color: var(--text-muted); font-size: 12px;">出门装:</span> ${startItems || '暂无'}</div>
+                        <div><span style="color: var(--accent-red); font-size: 12px;">中后期:</span> ${coreItems || '暂无'}</div>
+                    </div>
+                </div>`;
+            }
+            
+            // 如果有旧的items数据也显示（作为备用）
+            if (heroItemInfo.items && heroItemInfo.items.length > 0 && !heroBuild) {
+                html += `<div class="items-timeline-phase"><h4>出门装</h4><ul>${heroItemInfo.items.map(item => `<li>${item}</li>`).join('')}</ul></div>`;
+            }
+            
+            if (heroItemInfo.skill) {
+                const skills = heroItemInfo.skill.split('-');
+                html += `<div class="items-timeline-phase"><h4>技能加点</h4><ul>${skills.map(s => `<li class="skill-tag">${s}</li>`).join('')}</ul></div>`;
+            }
+            
+            if (!html) {
+                html = '<div style="color:#666;">暂无物品数据</div>';
+            }
+            
+            detailItems.innerHTML = html;
             detail.scrollIntoView({ behavior: 'smooth' });
         }
 
         // Don't use window.onload since we call init() after data loads
+
+        // ===== 游戏计时器和提醒系统 =====
+        let gameTimer = null;
+        let elapsedSeconds = 0;
+        let timerRunning = false;
+        let currentPosition = 4; // 默认4号位
+        let currentPhase = 'laning'; // 对线期、中期、后期
+
+        // 各位置的时间节点提醒数据
+        const remindersData = {
+            laning: { // 对线期 (0-10分钟)
+        '1': [ // 1号位
+            { time: 0, text: '出门必买补刀斧', type: 'tip' },
+            { time: 0, text: '应对屠夫：必带草鞋或鞋垫', type: 'warning' },
+            { time: 0, text: '应对消耗英雄：出门补小魔棒', type: 'tip' },
+            { time: 30, text: '3:00 准时通过信使运送 灵魂之泪', type: 'important' },
+            { time: 60, text: '关注兵线位置，避免过深', type: 'tip' },
+            { time: 120, text: '2:00 边路符刷新，注意控符', type: 'important' },
+            { time: 180, text: '3:00 赏金符刷新', type: 'important' },
+            { time: 240, text: '4:00 注意消耗，保持血量', type: 'tip' },
+            { time: 300, text: '5:00 狂石系统启动，清侧边野区', type: 'important' },
+            { time: 360, text: '6:00 边路符，继续发育', type: 'tip' },
+            { time: 420, text: '7:00 智慧符注意：若对方全抢符，立刻推线吃大药', type: 'warning' },
+            { time: 480, text: '8:00 注意塔下收线安全', type: 'warning' },
+            { time: 540, text: '9:00 保持发育节奏', type: 'tip' },
+            { time: 600, text: '10:00 团队节奏开始，准备参团', type: 'important' }
+        ],
+        '2': [ // 2号位
+            { time: 0, text: '出门必买补刀斧', type: 'tip' },
+            { time: 0, text: '应对消耗：出门补小魔棒', type: 'tip' },
+            { time: 0, text: '中路控制节奏为主', type: 'tip' },
+            { time: 30, text: '3:00 灵魂之泪防爆发', type: 'important' },
+            { time: 60, text: '正常对线，寻找机会消耗', type: 'tip' },
+            { time: 120, text: '2:00 边路符，注意视野', type: 'important' },
+            { time: 180, text: '3:00 赏金符', type: 'important' },
+            { time: 240, text: '4:00 寻找单杀机会', type: 'tip' },
+            { time: 300, text: '5:00 狂石启动，清野保发育', type: 'important' },
+            { time: 360, text: '6:00 边路符，继续发育', type: 'tip' },
+            { time: 420, text: '7:00 智慧符：观察是否安全抢夺', type: 'tip' },
+            { time: 480, text: '8:00 塔下收线注意安全', type: 'warning' },
+            { time: 540, text: '9:00 保持中路压制', type: 'tip' },
+            { time: 600, text: '10:00 准备支援边路或参团', type: 'important' }
+        ],
+        '3': [ // 3号位
+            { time: 0, text: '出门必买补刀斧', type: 'tip' },
+            { time: 0, text: '应对压制：出门补治疗/灯塔', type: 'tip' },
+            { time: 0, text: '劣势线优先保命发育', type: 'warning' },
+            { time: 30, text: '3:00 灵魂之泪防爆发消耗', type: 'important' },
+            { time: 60, text: '勾兵发育，避免被爆发秒杀', type: 'tip' },
+            { time: 120, text: '2:00 边路符，注意不要过深', type: 'important' },
+            { time: 180, text: '3:00 赏金符', type: 'important' },
+            { time: 240, text: '4:00 保持血量，不要贪击杀', type: 'warning' },
+            { time: 300, text: '5:00 狂石启动：若被压制立刻入野', type: 'warning' },
+            { time: 360, text: '6:00 边路符，继续发育或尝试游走', type: 'tip' },
+            { time: 420, text: '7:00 智慧符：通常不抢，注意安全', type: 'tip' },
+            { time: 480, text: '8:00 塔下收线，保证安全', type: 'warning' },
+            { time: 540, text: '9:00 为团战积累经济', type: 'tip' },
+            { time: 600, text: '10:00 准备参团或推塔', type: 'important' }
+        ],
+        '4': [ // 4号位 (游走)
+            { time: 0, text: '出门必买补刀斧+2个哨兵眼', type: 'tip' },
+            { time: 0, text: '应对刺客：出门补真眼或防刃甲', type: 'warning' },
+            { time: 30, text: '3:00 通过信使补给眼位', type: 'important' },
+            { time: 60, text: '观察敌方位置，寻找游走机会', type: 'tip' },
+            { time: 120, text: '2:00 边路符：优先抢夺或干扰对方', type: 'important' },
+            { time: 150, text: '2:30 第一次尝试游走 gank', type: 'important' },
+            { time: 180, text: '3:00 赏金符：通常交给中路', type: 'tip' },
+            { time: 210, text: '3:30 继续游走或回线补刀', type: 'tip' },
+            { time: 240, text: '4:00 检查眼位，补充消耗品', type: 'tip' },
+            { time: 300, text: '5:00 狂石启动：清侧边野区打T1中立', type: 'important' },
+            { time: 330, text: '5:30 基于经济情况决定是否继续游走', type: 'tip' },
+            { time: 360, text: '6:00 边路符：继续控制或游走', type: 'important' },
+            { time: 390, text: '6:30 寻找二次gank机会', type: 'tip' },
+            { time: 420, text: '7:00 智慧符：协助中路抢夺', type: 'tip' },
+            { time: 450, text: '7:30 寻找越塔机会或继续游走', type: 'warning' },
+            { time: 480, text: '8:00 准备抱团或继续压制', type: 'tip' },
+            { time: 510, text: '8:30 检查大眼和侦查宝石需求', type: 'tip' },
+            { time: 540, text: '9:00 为10分钟团战做准备', type: 'important' },
+            { time: 570, text: '9:30 检查是否需要TP支援', type: 'tip' },
+            { time: 600, text: '10:00 团队节奏开始，积极参团或先手', type: 'important' }
+        ],
+        '5': [ // 5号位 (辅助)
+            { time: 0, text: '出门必买补刀斧+鸡+眼', type: 'tip' },
+            { time: 0, text: '应对爆发：出门补魔棒或树之祭祀', type: 'tip' },
+            { time: 30, text: '3:00 通过信使补给眼位和消耗品', type: 'important' },
+            { time: 60, text: '负责视野和保护核心位置', type: 'tip' },
+            { time: 90, text: '1:30 第一次补给时间', type: 'tip' },
+            { time: 120, text: '2:00 边路符：通常协助中路或自行抢夺', type: 'important' },
+            { time: 150, text: '2:30 检查是否需要补刀或继续游走', type: 'tip' },
+            { time: 180, text: '3:00 赏金符：通常让给中路2号位', type: 'tip' },
+            { time: 210, text: '3:30 继续视野控制和游走准备', type: 'tip' },
+            { time: 240, text: '4:00 检查眼位和补给需求', type: 'tip' },
+            { time: 300, text: '5:00 狂石启动：协助清野或继续视野工作', type: 'important' },
+            { time: 330, text: '5:30 检查经济情况，决定是否继续游走', type: 'tip' },
+            { time: 360, text: '6:00 边路符：继续视野工作或尝试抢夺', type: 'important' },
+            { time: 390, text: '6:30 寻找游走机会或继续保护', type: 'tip' },
+            { time: 420, text: '7:00 智慧符：积极参与抢夺或协助中路', type: 'important' },
+            { time: 450, text: '7:30 根据情况决定是否越塔或继续游走', type: 'warning' },
+            { time: 480, text: '8:00 检查是否需要大眼或侦查宝石', type: 'tip' },
+            { time: 510, text: '8:30 为10分钟团战做视野准备', type: 'tip' },
+            { time: 540, text: '9:00 持续做好视野和保护工作', type: 'important' },
+            { time: 570, text: '9:30 检查是否需要补给或调整位置', type: 'tip' },
+            { time: 600, text: '10:00 团队节奏开始，准备参团或先手开团', type: 'important' }
+        ]
+    },
+    mid: { // 中期 (10-20分钟)
+        '1': [
+            { time: 600, text: '10:00 团队节奏开始，根据情况参团', type: 'important' },
+            { time: 660, text: '11:00 继续发育，寻找安全输出机会', type: 'tip' },
+            { time: 720, text: '12:00 关键节奏窗口：检查是否成型关键装备', type: 'important' },
+            { time: 780, text: '13:00 保持发育节奏，为后期做准备', type: 'tip' },
+            { time: 840, text: '14:00 注意敌方动向，避免被单杀', type: 'warning' },
+            { time: 900, text: '15:00 T2中立物品时间：打造关键装备', type: 'important' },
+            { time: 960, text: '16:00 继续发育或根据局势参团', type: 'tip' },
+            { time: 1020, text: '17:00 保持经济领先，为20分钟节奏做准备', type: 'tip' },
+            { time: 1080, text: '18:00 注意视野和敌方埋伏', type: 'warning' },
+            { time: 1140, text: '19:00 为20分钟关键团战做准备', type: 'important' },
+            { time: 1200, text: '20:00 关键节奏窗口：若有BKB/幻影斧必须主动找辅助烟雾抓人', type: 'important' }
+        ],
+        '2': [
+            { time: 600, text: '10:00 带节奏：根据局势决定是否继续压制或支援', type: 'important' },
+            { time: 660, text: '11:00 继续中路压制或寻找支援机会', type: 'tip' },
+            { time: 720, text: '12:00 检查装备成型情况，决定节奏', type: 'important' },
+            { time: 780, text: '13:00 为团战做准备，检查位置和技能', type: 'tip' },
+            { time: 840, text: '14:00 注意敌方游走，保持视野', type: 'warning' },
+            { time: 900, text: '15:00 T2中立：打造提升团战能力的装备', type: 'important' },
+            { time: 960, text: '16:00 继续带线或根据局势参团', type: 'tip' },
+            { time: 1020, text: '17:00 保持中路控制，寻找机会', type: 'tip' },
+            { time: 1080, text: '18:00 注意视野和埋伏，保持安全', type: 'warning' },
+            { time: 1140, text: '19:00 为20分钟团战做最终准备', type: 'important' },
+            { time: 1200, text: '20:00 检查是否具备团战能力，决定是否主动或反打', type: 'important' }
+        ],
+        '3': [
+            { time: 600, text: '10:00 参团或推塔：根据局势决定', type: 'important' },
+            { time: 660, text: '11:00 继续发育或根据需要参团', type: 'tip' },
+            { time: 720, text: '12:00 检查是否可以安全推塔或需要更多发育', type: 'important' },
+            { time: 780, text: '13:00 为团战做准备，检技能和位置', type: 'tip' },
+            { time: 840, text: '14:00 注意敌方动向，避免被偷袭', type: 'warning' },
+            { time: 900, text: '15:00 T2中立：打造增强团战或推进能力的装备', type: 'important' },
+            { time: 960, text: '16:00 继续推进或根据局势参团', type: 'tip' },
+            { time: 1020, text: '17:00 保持线上优势，为团战做准备', type: 'tip' },
+            { time: 1080, text: '18:00 注意视野和埋伏', type: 'warning' },
+            { time: 1140, text: '19:00 为20分钟团战做最终准备', type: 'important' },
+            { time: 1200, text: '20:00 团战关键时刻：发挥你的先手或控制作用', type: 'important' }
+        ],
+        '4': [
+            { time: 600, text: '10:00 团队节奏：积极参团寻找先手机会', type: 'important' },
+            { time: 660, text: '11:00 继续游走或根据局势调整', type: 'tip' },
+            { time: 720, text: '12:00 检查经济和装备情况，决定节奏', type: 'important' },
+            { time: 780, text: '13:00 寻找越塔或继续压制的机会', type: 'tip' },
+            { time: 840, text: '14:00 注意敌方动向，避免被反打', type: 'warning' },
+            { time: 900, text: '15:00 T2中立：打造增强游走或团战能力的装备', type: 'important' },
+            { time: 960, text: '16:00 继续游走或根据局势抱团', type: 'tip' },
+            { time: 1020, text: '17:00 检查是否需要调整策略', type: 'tip' },
+            { time: 1080, text: '18:00 注意视野和埋伏', type: 'warning' },
+            { time: 1140, text: '19:00 为20分钟团战做最终准备', type: 'important' },
+            { time: 1200, text: '20:00 团战关键时刻：发挥你的游走和先手优势', type: 'important' }
+        ],
+        '5': [
+            { time: 600, text: '10:00 团队节奏：负责视野和保护核心', type: 'important' },
+            { time: 660, text: '11:00 继续视野工作和游走准备', type: 'tip' },
+            { time: 720, text: '12:00 检查经济情况，决定是否继续游走或备战', type: 'important' },
+            { time: 780, text: '13:00 检查核心位置，确保保护到位', type: 'tip' },
+            { time: 840, text: '14:00 注意敌方埋伏，提前预警', type: 'warning' },
+            { time: 900, text: '15:00 T2中立：打造提升保护或团战能力的装备', type: 'important' },
+            { time: 960, text: '16:00 继续视野工作和保护核心', type: 'tip' },
+            { time: 1020, text: '17:00 检查是否需要调整策略或装备', type: 'tip' },
+            { time: 1080, text: '18:00 注意视野和埋伏，保持警觉', type: 'warning' },
+            { time: 1140, text: '19:00 为20分钟团战做最终视野和保护准备', type: 'important' },
+            { time: 1200, text: '20:00 团战关键时刻：发挥你的保护和控制作用', type: 'important' }
+        ]
+    },
+    late: { // 后期 (20分钟+)
+        '1': [
+            { time: 1200, text: '20:00 后期开始：检查核心装备是否成型', type: 'important' },
+            { time: 1260, text: '21:00 根据局势决定是否继续发育或参团', type: 'tip' },
+            { time: 1320, text: '22:00 注意敌方Roshan动向，做好准备', type: 'warning' },
+            { time: 1380, text: '23:00 保持发育或根据团队需要参团', type: 'tip' },
+            { time: 1440, text: '24:00 检查是否需要泰迪或其他后期装备', type: 'tip' },
+            { time: 1500, text: '25:00 关注地图资源和视野情况', type: 'tip' },
+            { time: 1560, text: '26:00 根据局势决定推进还是防守', type: 'important' },
+            { time: 1620, text: '27:00 注意敌方动向，避免被抓杀', type: 'warning' },
+            { time: 1680, text: '28:00 继续发育或根据需要参团', type: 'tip' },
+            { time: 1740, text: '29:00 保持经济领先，为决战做准备', type: 'tip' },
+            { time: 1800, text: '30:00 后期团战：发挥你的输出和生存能力', type: 'important' }
+        ],
+        '2': [
+            { time: 1200, text: '20:00 后期开始：检查装备和等级情况', type: 'important' },
+            { time: 1260, text: '21:00 带线或根据局势参团', type: 'tip' },
+            { time: 1320, text: '22:00 注意Roshan和敌方动向', type: 'warning' },
+            { time: 1380, text: '23:00 继续带线或根据需要参团', type: 'tip' },
+            { time: 1440, text: '24:00 检查是否需要调整出装或策略', type: 'tip' },
+            { time: 1500, text: '25:00 关注地图情况和视野', type: 'tip' },
+            { time: 1560, text: '26:00 根据局势决定策略', type: 'important' },
+            { time: 1620, text: '27:00 注意敌方埋伏，保持警觉', type: 'warning' },
+            { time: 1680, text: '28:00 继续带线或参团', type: 'tip' },
+            { time: 1740, text: '29:00 保持控制权，为团战做准备', type: 'tip' },
+            { time: 1800, text: '30:00 后期团战：发挥你的爆发和控制作用', type: 'important' }
+        ],
+        '3': [
+            { time: 1200, text: '20:00 后期开始：检查是否具备团战能力', type: 'important' },
+            { time: 1260, text: '21:00 推进或根据局势参团', type: 'tip' },
+            { time: 1320, text: '22:00 注意Roshan情况，做好准备', type: 'warning' },
+            { time: 1380, text: '23:00 继续推进或根据需要参团', type: 'tip' },
+            { time: 1440, text: '24:00 检查是否需要调整出装或策略', type: 'tip' },
+            { time: 1500, text: '25:00 关注地图情况和视野控制', type: 'tip' },
+            { time: 1560, text: '26:00 根据局势决定是否继续推进或防守', type: 'important' },
+            { time: 1620, text: '27:00 注意敌方动向，避免被反打', type: 'warning' },
+            { time: 1680, text: '28:00 继续推进或参团', type: 'tip' },
+            { time: 1740, text: '29:00 保持前排和控制能力', type: 'tip' },
+            { time: 1800, text: '30:00 后期团战：发挥你的先手和控制作用', type: 'important' }
+        ],
+        '4': [
+            { time: 1200, text: '20:00 后期开始：检查装备和等级情况', type: 'important' },
+            { time: 1260, text: '21:00 游走或根据局势参团', type: 'tip' },
+            { time: 1320, text: '22:00 注意Roshan和敌方动向', type: 'warning' },
+            { time: 1380, text: '23:00 继续游走或根据需要参团', type: 'tip' },
+            { time: 1440, text: '24:00 检查是否需要调整出装或策略', type: 'tip' },
+            { time: 1500, text: '25:00 关注地图情况和视野控制', type: 'tip' },
+            { time: 1560, text: '26:00 根据局势决定策略', type: 'important' },
+            { time: 1620, text: '27:00 注意敌方埋伏，保持警觉', type: 'warning' },
+            { time: 1680, text: '28:00 继续游走或参团', type: 'tip' },
+            { time: 1740, text: '29:00 保持机动性和控制能力', type: 'tip' },
+            { time: 1800, text: '30:00 后期团战：发挥你的机动性和先手优势', type: 'important' }
+        ],
+        '5': [
+            { time: 1200, text: '20:00 后期开始：检查是否具备团战能力', type: 'important' },
+            { time: 1260, text: '21:00 视野工作或根据局势参团', type: 'tip' },
+            { time: 1320, text: '22:00 注意Roshan情况，提前做好视野准备', type: 'warning' },
+            { time: 1380, text: '23:00 继续视野工作或根据需要参团', type: 'tip' },
+            { time: 1440, text: '24:00 检查是否需要调整出装或策略', type: 'tip' },
+            { time: 1500, text: '25:00 关注地图情况和视野控制', type: 'tip' },
+            { time: 1560, text: '26:00 根据局势决定是否继续视野或参团', type: 'important' },
+            { time: 1620, text: '27:00 注意敌方埋伏，保持警觉', type: 'warning' },
+            { time: 1680, text: '28:00 继续视野工作或参团', type: 'tip' },
+            { time: 1740, text: '29:00 保持视野控制和保护核心能力', type: 'tip' },
+            { time: 1800, text: '30:00 后期团战：发挥你的保护和控制作用', type: 'important' }
+        ]
+    }
+};
+
+// 倒计时提醒配置
+const countdownAlerts = {
+    180: { text: '3:00 灵魂之泪到位！', type: 'important' }, // 3分钟
+    300: { text: '5:00 狂石系统启动！快清野！', type: 'warning' }, // 5分钟
+    420: { text: '7:00 智慧符刷新！注意安全！', type: 'important' }, // 7分钟
+    600: { text: '10:00 团队节斯开始！准备参团！', type: 'important' }, // 10分钟
+    900: { text: '15:00 T2中立时间！打造装备！', type: 'important' }, // 15分钟
+    1200: { text: '20:00 关键节奏窗口！必须主动出击！', type: 'warning' } // 20分钟
+};
+
+// 格式化时间为 MM:SS
+window.formatTime = function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // 开始计时器
+        window.startTimer = function startTimer() {
+            if (!timerRunning) {
+                timerRunning = true;
+                gameTimer = setInterval(() => {
+                    elapsedSeconds++;
+                    updateTimerDisplay();
+                    checkCountdownAlerts();
+                    updateReminders();
+                }, 1000);
+                document.getElementById('btnStartTimer').textContent = '进行中';
+                document.getElementById('btnStartTimer').disabled = true;
+            }
+        }
+
+// 暂停计时器
+        window.pauseTimer = function pauseTimer() {
+            if (timerRunning) {
+                timerRunning = false;
+                clearInterval(gameTimer);
+                document.getElementById('btnStartTimer').textContent = '开始';
+                document.getElementById('btnStartTimer').disabled = false;
+            }
+        }
+
+        // 重置计时器
+        window.resetTimer = function resetTimer() {
+            window.pauseTimer();
+            elapsedSeconds = 0;
+            window.updateTimerDisplay();
+            window.clearCountdownAlert();
+            window.updateReminders();
+        }
+
+        // 调整时间
+        window.adjustTime = function adjustTime(seconds) {
+            elapsedSeconds = Math.max(0, elapsedSeconds + seconds);
+            window.updateTimerDisplay();
+            window.updateReminders();
+        }
+
+// 更新计时器显示
+        window.updateTimerDisplay = function updateTimerDisplay() {
+            document.getElementById('timerClock').textContent = formatTime(elapsedSeconds);
+        }
+
+        // 设置游戏阶段
+        window.setGamePhase = function setGamePhase(phase) {
+            currentPhase = phase;
+            document.querySelectorAll('.timer-btn').forEach(btn => btn.classList.remove('active'));
+            if (phase === 'laning') {
+                document.querySelector('[onclick="setGamePhase(\'laning\')"]').classList.add('active');
+            } else if (phase === 'mid') {
+                document.querySelector('[onclick="setGamePhase(\'mid\')"]').classList.add('active');
+            } else if (phase === 'late') {
+                document.querySelector('[onclick="setGamePhase(\'late\')"]').classList.add('active');
+            }
+            updateReminders();
+        }
+
+        // 选择位置
+        window.selectTimerPosition = function selectTimerPosition(pos) {
+            currentPosition = pos;
+            document.querySelectorAll('.position-chip').forEach(chip => chip.classList.remove('active'));
+            document.querySelector(`.position-chip[data-pos="${pos}"]`).classList.add('active');
+            updateReminders();
+        }
+
+        // 清除倒计时提醒
+        window.clearCountdownAlert = function clearCountdownAlert() {
+            document.getElementById('countdownAlert').classList.remove('show');
+        }
+
+        // 检查倒计时提醒
+        window.checkCountdownAlerts = function checkCountdownAlerts() {
+            const currentTime = elapsedSeconds;
+            
+            // 检查是否有倒计时提醒应该显示
+            for (const [time, alert] of Object.entries(countdownAlerts)) {
+                const alertTime = parseInt(time);
+                if (currentTime === alertTime) {
+                    showCountdownAlert(alert.text, alert.type);
+                    break;
+                }
+            }
+        }
+
+        // 显示倒计时提醒
+        window.showCountdownAlert = function showCountdownAlert(text, type) {
+            const alert = document.getElementById('countdownAlert');
+            alert.textContent = text;
+            alert.className = 'countdown-alert show';
+            
+            // 根据类型设置颜色
+            if (type === 'warning') {
+                alert.style.background = 'linear-gradient(135deg, var(--accent-red) 0%, #cc2244 100%)';
+            } else if (type === 'important') {
+                alert.style.background = 'linear-gradient(135deg, var(--accent-cyan) 0%, #0099cc 100%)';
+            } else {
+                alert.style.background = 'linear-gradient(135deg, var(--accent-purple) 0%, #7c3cef 100%)';
+            }
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 3000);
+        }
+
+        // 更新提醒显示
+        window.updateReminders = function updateReminders() {
+            const currentTime = elapsedSeconds;
+            const positionReminders = remindersData[currentPhase][currentPosition] || [];
+            
+            // 获取当前时刻的提醒（±15秒窗口）
+            const currentReminders = positionReminders.filter(r => 
+                Math.abs(r.time - currentTime) <= 15
+            );
+    
+    // 获取即将到来的提醒（未来30秒内）
+    const upcomingReminders = positionReminders.filter(r => 
+        r.time > currentTime && r.time <= currentTime + 30
+    ).sort((a, b) => a.time - b.time);
+    
+    // 更新当前提醒显示
+    const currentRemindersDiv = document.getElementById('currentReminders');
+    if (currentReminders.length > 0) {
+        currentRemindersDiv.innerHTML = currentReminders.map(r => `
+            <div class="reminder-item ${r.type}">
+                <span class="reminder-time">${formatTime(r.time)}</span>
+                <span class="reminder-content">${r.text}</span>
+                ${r.type === 'important' || r.type === 'warning' ? 
+                    `<span class="reminder-context">${getContextTip(r.text)}</span>` : ''}
+            </div>
+        `).join('');
+    } else {
+        currentRemindersDiv.innerHTML = `
+            <div class="reminder-item tip">
+                <span class="reminder-content">当前时刻无特殊提醒，保持正常游戏节奏</span>
+            </div>
+        `;
+    }
+    
+    // 更新即将到来的提醒显示
+            const upcomingRemindersDiv = document.getElementById('upcomingReminders');
+            if (upcomingReminders.length > 0) {
+                upcomingRemindersDiv.innerHTML = upcomingReminders.map(r => `
+                    <div class="reminder-item tip">
+                        <span class="reminder-time">${formatTime(r.time)}</span>
+                        <span class="reminder-content">${r.text}</span>
+                    </div>
+                `).join('');
+            } else {
+                upcomingRemindersDiv.innerHTML = `
+                    <div class="reminder-item tip">
+                        <span class="reminder-content">近期无即将到来的提醒</span>
+                    </div>
+                `;
+            }
+            
+            // 更新当前阶段显示
+            const phaseNames = {
+                laning: '对线期',
+                mid: '中期',
+                late: '后期'
+            };
+            document.getElementById('currentPhaseName').textContent = 
+                `${phaseNames[currentPhase]} • ${currentPosition}号位`;
+        }
+
+        // 获取上下文提示
+        function getContextTip(text) {
+            if (text.includes('灵魂之泪')) return '抵挡爆发技能的保命符';
+            if (text.includes('狂石')) return '清侧边野区打造T1中立物品';
+            if (text.includes('智慧符')) return '通常由5号位抢夺，提供经验加成';
+            if (text.includes('赏金符')) return '提供额外金钱，所有队伍成员共享';
+            if (text.includes('边路符')) return '提供再生或双倍伤害等效果';
+            if (text.includes('T2中立')) return '提供显著属性增益的中立物品';
+            if (text.includes('烟雾抓人')) return '使用烟雾进行偷袭，打乱敌方节奏';
+            return '';
+        }
+
+        // 初始化计时器显示
+        function initTimer() {
+            window.updateTimerDisplay();
+            window.updateReminders();
+        }
+
+        // 在页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initTimer);
     </script>
 </body>
 </html>
